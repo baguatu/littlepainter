@@ -28,13 +28,11 @@ function showLogin(msg = '') {
     m.id = 'loginMask';
     m.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#EFE7D6;display:flex;align-items:center;justify-content:center;font-family:inherit';
     m.innerHTML = `<form id="loginForm" style="width:340px;background:#fff;border:1px solid #E6DFD1;border-radius:16px;padding:28px;box-shadow:0 20px 60px rgba(60,45,25,.12)">
-      <div style="font-size:24px;margin-bottom:6px">🖍️</div><h2 style="margin:0 0 4px;font-size:19px">小小画家 · 展馆后台</h2>
-      <p style="font-size:12px;color:#8C8375;margin:0 0 20px">请输入馆长账号</p>
+      <div style="font-size:24px;margin-bottom:6px">🖍️</div><h2 style="margin:0 0 20px;font-size:19px">小小画家 · 展馆后台</h2>
       <label style="font-size:12px;color:#6B6255">账号</label><input id="lgUser" value="curator" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E2DACC;border-radius:8px;margin:6px 0 14px;font-size:13px">
       <label style="font-size:12px;color:#6B6255">密码</label><input id="lgPwd" type="password" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #E2DACC;border-radius:8px;margin:6px 0 16px;font-size:13px">
       <div id="lgMsg" style="color:#C0533B;font-size:12px;min-height:18px"></div>
       <button style="width:100%;padding:11px;background:#C0533B;color:#fff;border:0;border-radius:9px;font-size:14px;cursor:pointer">进入后台 →</button>
-      <div style="font-size:11px;color:#A79E8E;margin-top:14px;line-height:1.7">默认账号 curator，密码由 GALLERY_ADMIN_PASSWORD 环境变量设置</div>
     </form>`;
     document.body.appendChild(m);
     m.querySelector('#loginForm').onsubmit = async e => {
@@ -403,6 +401,29 @@ async function loadSettings() {
     const info = document.querySelector('#v-setting .alert');
     if (info) info.innerHTML = `💾 <span>图片流水线：<b>${SETTINGS.sharp ? '服务端 sharp' : '浏览器 Canvas 派生'}</b> · WebP 质量 ${SETTINGS.webp_quality}。</span>`;
   } catch (e) { toast('设置：' + e.message); }
+}
+
+/* ---------- 修改登录密码 ---------- */
+async function changePassword() {
+  const $old = el('#pwdOld'), $next = el('#pwdNew'), $again = el('#pwdNew2');
+  const $msg = el('#pwdMsg'), $btn = el('#pwdSaveBtn');
+  const bad = t => { $msg.textContent = t; $msg.style.color = '#C0533B'; };
+  const oldPwd = $old.value, nextPwd = $next.value;
+  if (!oldPwd || !nextPwd) return bad('请填写原密码与新密码');
+  if (nextPwd.length < 8) return bad('新密码至少 8 位');
+  if (nextPwd !== $again.value) return bad('两次输入的新密码不一致');
+  $btn.disabled = true;
+  $msg.style.color = '#8C8375'; $msg.textContent = '正在更新…';
+  try {
+    await post('/api/admin/password', { old: oldPwd, next: nextPwd });
+    $old.value = $next.value = $again.value = '';
+    localStorage.removeItem('gallery_token'); TOKEN = ''; ME = null;
+    showLogin('密码已更新，请用新密码重新登录');
+  } catch (e) {
+    bad(e.message);
+  } finally {
+    $btn.disabled = false;
+  }
 }
 
 /* ---------- 操作日志 ---------- */

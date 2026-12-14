@@ -226,7 +226,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 
 <!-- ========== 数据看板 ========== -->
 <div class="view on" id="v-dash">
-  <div class="ph"><h1>数据看板</h1><p>展馆运营全景 · 数据截至今天 22:30</p><span class="sp"></span><select class="inp" style="width:130px"><option>近 30 天</option><option>近 7 天</option><option>全部时间</option></select></div>
+  <div class="ph"><h1>数据看板</h1><span class="sp"></span><select class="inp" style="width:130px"><option>近 30 天</option><option>近 7 天</option><option>全部时间</option></select></div>
   <div class="grid g4">
     <div class="kpi"><div class="lab">已发布作品 <span>🖼</span></div><div class="n" id="kTotal">0</div><div class="tr">↑ 本月新增 12 张</div></div>
     <div class="kpi"><div class="lab">近 30 天浏览 <span>👀</span></div><div class="n">3,842</div><div class="tr">↑ 18.6% 较上月</div></div>
@@ -248,7 +248,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 
 <!-- ========== 批量上传与校正 ========== -->
 <div class="view" id="v-upload">
-  <div class="ph"><h1>批量上传与拍摄校正</h1><p>线下拍摄 → 数字化 → 结构化归档，一次最多 100 张</p><span class="sp"></span><button class="btn soft" onclick="toast('已保存为草稿，下次可继续整理')">💾 存草稿稍后继续</button></div>
+  <div class="ph"><h1>批量上传与拍摄校正</h1><span class="sp"></span><button class="btn soft" onclick="toast('已保存为草稿，下次可继续整理')">💾 存草稿稍后继续</button></div>
   <div class="grid g21">
     <div>
       <div class="card" style="margin-bottom:14px">
@@ -293,7 +293,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 
 <!-- ========== 创作时间补全工作台（C4 / FR-B-35 新增） ========== -->
 <div class="view" id="v-dates">
-  <div class="ph"><h1>创作时间补全</h1><p>先传图、后补时间，不阻塞上架 · 支持「约某年某季」模糊值与按拍摄批次推断</p><span class="sp"></span>
+  <div class="ph"><h1>创作时间补全</h1><span class="sp"></span>
     <button class="btn soft" onclick="inferDates()">✨ 按拍摄日期推断</button>
     <button class="btn" onclick="applyDates()" id="applyDateBtn">✓ 应用到勾选</button></div>
 
@@ -338,7 +338,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 
 <!-- ========== 作品库 ========== -->
 <div class="view" id="v-library">
-  <div class="ph"><h1>作品库</h1><p>所有作品的结构化管理</p><span class="sp"></span><button class="btn soft" onclick="toast('已导出作品元数据 CSV')">⬇ 导出 CSV</button><button class="btn" onclick="go('upload')">＋ 上传</button></div>
+  <div class="ph"><h1>作品库</h1><span class="sp"></span><button class="btn soft" onclick="toast('已导出作品元数据 CSV')">⬇ 导出 CSV</button><button class="btn" onclick="go('upload')">＋ 上传</button></div>
   <div class="card">
     <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
       <input class="inp" style="width:200px" placeholder="🔍 搜画名 / 标签 / 年份" id="libQ">
@@ -358,7 +358,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 
 <!-- ========== 作品详情编辑 ========== -->
 <div class="view" id="v-detail">
-  <div class="ph"><h1>作品详情编辑</h1><p>元数据 · 故事 · 展示设置</p><span class="sp"></span><button class="btn soft" onclick="toast('已打开前台预览')">👁 预览前台</button><button class="btn" onclick="toast('已保存并发布 ✓')">💾 保存并发布</button></div>
+  <div class="ph"><h1>作品详情编辑</h1><span class="sp"></span><button class="btn soft" onclick="toast('已打开前台预览')">👁 预览前台</button><button class="btn" onclick="toast('已保存并发布 ✓')">💾 保存并发布</button></div>
   <div class="grid g21">
     <div class="card">
       <h3>基础信息</h3>
@@ -385,7 +385,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 </div>
 
 <!-- ========== 小画家 ========== -->
-<div class="view" id="v-artist"><div class="ph"><h1>小画家档案</h1><p>档案与里程碑</p><span class="sp"></span></div>
+<div class="view" id="v-artist"><div class="ph"><h1>小画家档案</h1><span class="sp"></span></div>
   <div class="grid g2"><div class="card"><h3>档案</h3>
     <div class="frow" style="grid-template-columns:1fr 1fr"><div><label class="f">昵称</label><input class="inp" value="小满"></div><div><label class="f">出生年月（用于自动算年龄）</label><input class="inp" value="2015-02"></div></div>
     <div style="margin-bottom:12px"><label class="f">一句话介绍</label><textarea class="inp" rows="2">从 3 岁那年第一张「看不出是什么」的涂鸦开始，画过会飞的鱼、六种颜色的太阳，还有一整个住在云上的动物园。</textarea></div>
@@ -396,7 +396,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 </div>
 
 <!-- ========== 策展器 ========== -->
-<div class="view" id="v-album"><div class="ph"><h1>画册 · 策展器</h1><p>把已有作品重新编组，让静态素材反复产生新内容</p><span class="sp"></span><button class="btn" onclick="toast('已新建空白画册，可从作品库勾选加入')">＋ 新建画册</button></div>
+<div class="view" id="v-album"><div class="ph"><h1>画册 · 策展器</h1><span class="sp"></span><button class="btn" onclick="toast('已新建空白画册，可从作品库勾选加入')">＋ 新建画册</button></div>
   <div class="grid g2">
     <div class="card"><h3>画册列表</h3><div id="albumCards"></div></div>
     <div class="card"><h3>《我给世界上色》· 页面排序 <span class="sub">拖拽/上下移动，可逐页配文</span></h3>
@@ -409,19 +409,19 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 </div>
 
 <!-- ========== 标签字典 ========== -->
-<div class="view" id="v-tags"><div class="ph"><h1>标签字典</h1><p>多维标签支撑筛选、色卡找画与成长可视化</p><span class="sp"></span><button class="btn" onclick="toast('已新增标签')">＋ 新增标签</button></div>
+<div class="view" id="v-tags"><div class="ph"><h1>标签字典</h1><span class="sp"></span><button class="btn" onclick="toast('已新增标签')">＋ 新增标签</button></div>
   <div class="grid g2" id="tagGroups"></div>
   <div class="card" style="margin-top:14px"><h3>智能标签建议 <span class="sub">基于主色调与已有标签，一键采纳</span></h3><div class="alert blue">✨ <span>检测到 12 张「红橙调 + 房子与家」的作品，建议统一补上<b>「暖色调」</b>标签，便于色卡找画。</span></div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" onclick="toast('已为 12 张作品采纳建议 ✓')">一键采纳</button><button class="btn sm soft" onclick="toast('已忽略该建议')">忽略</button></div></div>
 </div>
 
 <!-- ========== 互动审核 ========== -->
-<div class="view" id="v-audit"><div class="ph"><h1>互动审核</h1><p>儿童相关 UGC 一律先审后发，宁可延迟展示，不可失控展示</p><span class="sp"></span><button class="btn soft" onclick="toast('已打开敏感词库（现有 86 条）')">🛡 敏感词库</button></div>
+<div class="view" id="v-audit"><div class="ph"><h1>互动审核</h1><span class="sp"></span><button class="btn soft" onclick="toast('已打开敏感词库（现有 86 条）')">🛡 敏感词库</button></div>
   <div class="tabs" id="auditTabs"><button class="on" data-t="pending">待审核 <span class="pill p-red" id="tabPending">6</span></button><button data-t="approved">已通过</button><button data-t="rejected">已拒绝</button></div>
   <div class="card"><div style="display:flex;gap:8px;margin-bottom:14px"><span style="flex:1"></span><button class="btn sm green" onclick="bulkAudit(true)">✓ 批量通过</button><button class="btn sm soft" onclick="bulkAudit(false)">✕ 批量拒绝</button></div><div id="auditList"></div></div>
 </div>
 
 <!-- ========== 首页配置 ========== -->
-<div class="view" id="v-home"><div class="ph"><h1>首页与推荐位</h1><p>门厅展示什么，由馆长说了算</p><span class="sp"></span><button class="btn" onclick="toast('首页配置已保存 ✓')">💾 保存配置</button></div>
+<div class="view" id="v-home"><div class="ph"><h1>首页与推荐位</h1><span class="sp"></span><button class="btn" onclick="toast('首页配置已保存 ✓')">💾 保存配置</button></div>
   <div class="grid g2"><div class="card"><h3>今日一画 / 每周一画</h3><div style="display:flex;gap:14px;align-items:center"><img id="todayImg" style="width:140px;border-radius:10px"><div><b style="font-size:14px">六种颜色的太阳</b><div class="mini" style="margin:6px 0 10px">2021 年 · 水彩 · 当前主推</div><button class="btn sm soft" onclick="toast('已打开作品选择器')">更换作品</button></div></div><div class="hr"></div><div class="frow" style="grid-template-columns:1fr"><div><label class="f">策展语（首屏展示）</label><input class="inp" value="「太阳有六种颜色，因为早上和晚上不一样。」"></div></div><div class="setrow"><div class="txt"><b>每周一画自动轮换</b><span>按预设队列每周换一张</span></div><span class="switch" onclick="sw(this)"><i></i></span></div></div>
   <div class="card"><h3>模块开关与条数</h3>
     <div class="setrow"><div class="txt"><b>最新上架</b><span>展示最近上传的 6 件</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
@@ -432,7 +432,7 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
 </div>
 
 <!-- ========== 系统设置 ========== -->
-<div class="view" id="v-setting"><div class="ph"><h1>系统设置</h1><p>隐私与合规是儿童内容产品的不可妥协项</p></div>
+<div class="view" id="v-setting"><div class="ph"><h1>系统设置</h1></div>
   <div class="grid g2"><div class="card"><h3>🛡 隐私与合规</h3>
     <div class="setrow"><div class="txt"><b>全站可见范围</b><span>对外展示方式</span></div><span class="pill p-green">🌐 公开可见</span></div>
     <div class="setrow"><div class="txt"><b>互动总开关</b><span>一键关闭全站所有互动入口</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
@@ -452,10 +452,21 @@ input[type=range]{width:100%;accent-color:var(--yellow)}
     <tr><td>妈妈</td><td><span class="pill p-blue">内容提供者</span></td><td>上传 / 编辑自己提交的作品</td><td><span class="pill p-green">正常</span></td><td>昨天 19:22</td></tr>
     <tr><td>审核助手</td><td><span class="pill p-gray">审核员</span></td><td>互动审核、敏感词</td><td><span class="pill p-green">正常</span></td><td>3 天前</td></tr>
   </tbody></table></div>
+  <div class="card" style="margin-top:14px"><h3>🔑 修改登录密码</h3>
+    <div class="frow" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+      <div><label class="f" for="pwdOld">原密码</label><input class="inp" id="pwdOld" type="password" autocomplete="current-password" placeholder="请输入当前密码"></div>
+      <div><label class="f" for="pwdNew">新密码</label><input class="inp" id="pwdNew" type="password" autocomplete="new-password" placeholder="至少 8 位"></div>
+      <div><label class="f" for="pwdNew2">确认新密码</label><input class="inp" id="pwdNew2" type="password" autocomplete="new-password" placeholder="再输入一次"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap">
+      <button class="btn" id="pwdSaveBtn" onclick="changePassword()">更新密码</button>
+      <span id="pwdMsg" style="font-size:12px;color:#8C8375"></span>
+    </div>
+  </div>
 </div>
 
 <!-- ========== 操作日志 ========== -->
-<div class="view" id="v-log"><div class="ph"><h1>操作日志</h1><p>所有增删改与审核动作可追溯</p><span class="sp"></span><button class="btn soft" onclick="toast('已导出日志')">⬇ 导出</button></div>
+<div class="view" id="v-log"><div class="ph"><h1>操作日志</h1><span class="sp"></span><button class="btn soft" onclick="toast('已导出日志')">⬇ 导出</button></div>
   <div class="card"><table><thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>结果</th></tr></thead><tbody id="logBody"></tbody></table></div>
 </div>
 
@@ -685,6 +696,6 @@ drawDates();
 
 renderQueue();
 </script>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
