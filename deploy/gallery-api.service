@@ -1,0 +1,31 @@
+[Unit]
+Description=Little Artist Gallery - API + built-in image worker (Node 22 / node:sqlite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gallery
+Group=gallery
+WorkingDirectory=/opt/gallery
+EnvironmentFile=/etc/gallery.env
+ExecStart=/usr/local/bin/node --max-old-space-size=128 --no-warnings server/index.js
+Restart=always
+RestartSec=3
+
+# 目标机为 CentOS 7 / systemd 219（cgroup v1）：
+# 用 MemoryLimit，不能用 228+ 才有的 MemoryMax/MemoryHigh，也不能用 231+ 的 ReadWritePaths / ProtectSystem=strict
+MemoryLimit=200M
+Nice=0
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+# 图片 Worker 是 API 进程内的 unref 定时器，无需独立 unit
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=gallery-api
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+{
+  "name": "little-painter-gallery",
+  "version": "1.1.0",
+  "private": true,
+  "description": "小小画家 · 线上画展 — 2C2G 单机可部署的 BS 架构画展系统",
+  "type": "module",
+  "engines": { "node": ">=22.5.0" },
+  "scripts": {
+    "start": "node server/index.js",
+    "seed": "node scripts/seed.js",
+    "init": "node scripts/init.js",
+    "check": "node scripts/check.js"
+  },
+  "optionalDependencies": {
+    "sharp": "^0.35.0"
+  }
+}

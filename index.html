@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小小画家 · 线上画展 — 产品方案与运行系统 V1.1</title>
+<style>
+:root{--bg:#FBF7EF;--paper:#FFFDF8;--ink:#3B3229;--muted:#8B7E6B;--line:#E9DFCC;
+--red:#F0715B;--yellow:#F5C443;--green:#7DBE7A;--blue:#6CA6DC;--purple:#A98BD1;--shadow:0 8px 30px rgba(105,80,45,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+a{text-decoration:none;color:inherit}
+.wrap{max-width:1080px;margin:auto;padding:0 24px}
+header{padding:52px 0 30px;position:relative;overflow:hidden}
+header:before{content:"";position:absolute;right:-80px;top:-90px;width:340px;height:340px;border-radius:50%;background:#FFF0CC;opacity:.65}
+.kick{font-size:12px;letter-spacing:3px;color:var(--muted);margin-bottom:14px}
+h1{font-size:44px;line-height:1.2;letter-spacing:-1.5px;font-weight:800;position:relative}
+h1 em{font-style:normal;color:var(--red)}
+.lead{font-size:16px;color:var(--muted);max-width:680px;margin-top:18px;line-height:1.9}
+.tagline{margin-top:20px;display:inline-block;background:var(--yellow);padding:9px 18px;border-radius:12px;font-size:13px;font-weight:700;transform:rotate(-1.2deg)}
+.ver{margin-left:10px;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0}
+h2{font-size:22px;font-weight:800;margin:42px 0 8px;display:flex;align-items:center;gap:10px}
+h2:before{content:"";width:6px;height:20px;border-radius:4px;background:var(--red)}
+.sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.deliver{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:22px;transition:.25s;display:flex;flex-direction:column;min-height:210px}
+.deliver:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:#DCCBAE}
+.deliver .ic{font-size:28px;margin-bottom:12px}
+.deliver .no{font-size:11px;color:var(--muted);letter-spacing:1px}
+.deliver h3{font-size:16px;margin:4px 0 8px}
+.deliver p{font-size:12px;color:var(--muted);line-height:1.8;flex:1}
+.deliver .go{margin-top:14px;font-size:12px;font-weight:700;color:var(--red)}
+.live{background:linear-gradient(150deg,#FFF6E2,#FFFDF8);border:2px solid var(--yellow)}
+.live .go{color:#C0533B}
+.live .badge{display:inline-block;background:var(--green);color:#fff;font-size:10px;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feat{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.feat .t{font-size:14px;font-weight:800;margin-bottom:7px}
+.feat .d{font-size:12px;color:var(--muted);line-height:1.8}
+.feat .bar{width:34px;height:4px;border-radius:4px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th{text-align:left;font-size:11px;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--line);background:#F7F2E7}
+td{padding:12px 14px;font-size:12px;border-bottom:1px solid #F1EADA;vertical-align:top}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.p1{background:#E8F4E9;color:#4B8150}.p2{background:#FDF2D9;color:#9A7415}.p3{background:#E8F0F9;color:#4678AC}
+.confirm{background:#EDF6EC;border:1px solid #CFE3CC;border-radius:14px;padding:18px 22px}
+.confirm .row{display:flex;gap:11px;padding:7px 0;font-size:13px;align-items:baseline}
+.confirm .row b{color:#4B8150;min-width:132px}
+.code{background:#2E2822;color:#EFE7D6;border-radius:12px;padding:16px 20px;font-family:Consolas,Monaco,monospace;font-size:12px;line-height:1.9;overflow-x:auto}
+.code .c{color:#9AA08E}
+.ok-line{background:#EDF6EC;border:1px solid #CFE3CC;border-radius:12px;padding:14px 18px;font-size:13px;margin-bottom:16px}
+footer{margin-top:52px;padding:26px 0 40px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center;line-height:2}
+@media(max-width:820px){.cards,.grid3{grid-template-columns:1fr}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kick">PRD V1.1 · ARCH V1.1 · IMPLEMENTATION V1.1 · 2026.12.13</div>
+  <h1>小小画家 · <em>线上画展</em><br>产品、方案与可运行系统 <span class="ver">已开发完成</span></h1>
+  <p class="lead">BS 模式的儿童绘画作品展示平台：前台负责尽可能丰富地展示与互动，后台负责把线下拍摄的照片高效变成可长期生长的结构化档案；现已按 2 核 2G 轻量服务器约束完成全栈开发并跑通端到端验证。</p>
+  <div class="tagline">不是网络相册，而是一位小画家的成长美术馆 🎨</div>
+</header>
+
+<h2>运行中的应用</h2><div class="sub">已部署上线 · 124.220.187.124（CentOS 7 / 2C2G · systemd + nginx 1.23.4 共用）；前台完全公开，后台需馆长登录</div>
+<div class="cards">
+  <a class="deliver live" href="http://124.220.187.124/" target="_blank"><div class="ic">🖼️</div><div class="no">LIVE · FRONT</div><h3>前台展馆<span class="badge">运行中</span></h3><p>成长时间轴、瀑布流与色卡找画、灯箱笔触放大、小红花/贴纸/留言、画册翻页、时光机对比、寄语墙，全部由真实 API 驱动。</p><div class="go">进入展馆 →</div></a>
+  <a class="deliver live" href="http://124.220.187.124/admin/" target="_blank"><div class="ic">⚙️</div><div class="no">LIVE · ADMIN</div><h3>后台管理<span class="badge">运行中</span></h3><p>馆长登录后可批量上传、Canvas 生成三档图片、创作时间补全、互动审核、看板、设置、日志与 CSV 导出。默认账号 curator / gallery123456。</p><div class="go">进入后台 →</div></a>
+  <div class="deliver"><div class="ic">✅</div><div class="no">CHECK · 55/55</div><h3>端到端验证通过</h3><p>覆盖浏览、筛选、中文检索、互动防刷、登录鉴权、时间补录、审核、上传→派生→发布、设置与静态资源共 55 项检查。</p><div class="go" style="color:var(--green)">node app/scripts/check.js →</div></div>
+</div>
+
+<h2>设计与文档成果</h2><div class="sub">从产品定义、可点击原型到可直接落地的部署配置</div>
+<div class="cards">
+  <a class="deliver" href="01_产品需求文档_PRD.md" target="_blank"><div class="ic">📄</div><div class="no">01 · PRD V1.1</div><h3>产品需求文档</h3><p>14 章：定位与指标、角色与权限、信息架构、前台 53 项 / 后台 35 项功能（含 FR-B-35 创作时间补全）、流程、数据字典、非功能与合规、迭代规划、风险。</p><div class="go">打开文档 →</div></a>
+  <a class="deliver" href="02_前台展示原型.html" target="_blank"><div class="ic">🖼️</div><div class="no">02 · FRONT 原型</div><h3>前台交互原型</h3><p>设计阶段的高保真原型（本地演示数据）。运行中的前台由它改造而来，视觉与交互完全一致，数据源换成真实 API。</p><div class="go">查看原型 →</div></a>
+  <a class="deliver" href="03_后台管理原型.html" target="_blank"><div class="ic">⚙️</div><div class="no">03 · ADMIN 原型</div><h3>后台管理系统原型</h3><p>批量上传、批次预填、拍摄校正工作台、创作时间补全工作台、作品库批量操作、策展器、互动审核、看板与设置。</p><div class="go">查看原型 →</div></a>
+  <a class="deliver" href="04_技术开发方案_架构设计.md" target="_blank"><div class="ic">🏗️</div><div class="no">04 · ARCH V1.1</div><h3>技术开发方案</h3><p>2C2G 单机架构：内存/CPU 预算表、选型对比、模块划分、数据库与 API、图片流水线、部署、容量测算、安全合规、里程碑与扩容路径。</p><div class="go">打开方案 →</div></a>
+  <a class="deliver" href="deploy/schema.sql" target="_blank"><div class="ic">🗄️</div><div class="no">05 · deploy/</div><h3>落地配置</h3><p>schema.sql（已实测）、nginx.conf、systemd service、backup.sh、.env.example、smoke.sh。复制改域名即可上线。</p><div class="go">查看目录 →</div></a>
+  <div class="deliver" style="border-style:dashed;background:transparent"><div class="ic">📦</div><div class="no">06 · app/</div><h3>系统源码</h3><p>server/ 后端（Node 22 原生 HTTP + node:sqlite）、front/ 与 admin/ 页面、scripts/ 种子与自检、data/ 运行时数据。零强制第三方依赖。</p><div class="go" style="color:var(--green)">见下方目录说明 →</div></div>
+</div>
+
+<h2>已确认的项目边界</h2><div class="sub">V1.1 定稿前提，已逐条落到代码；PRD §1.5 与技术方案 §13 均已同步</div>
+<div class="confirm">
+  <div class="row"><b>C1 完全公开</b><span>无登录、无凭链接/密码访问、无访问令牌；后台设置中 site_visibility 为锁定项，API 会忽略修改</span></div>
+  <div class="row"><b>C2 一位孩子</b><span>artist 表单例档案，作品默认归属；不提供新增/切换小画家</span></div>
+  <div class="row"><b>C3 每年约 30 张</b><span>种子数据按 2018–2025 每年 30 张 = 240 件生成，用于验证真实规模下的筛选、时间轴与性能</span></div>
+  <div class="row"><b>C4 时间可补录</b><span>display_date 可空、时间轴有「时间待补」临时分组；FR-B-35 工作台批量补录后重算 sort_key，不动图片</span></div>
+  <div class="row"><b>C5 不开放投稿</b><span>唯一作品写入口 /api/admin/upload 需 JWT；无观众作品表、无投稿审核链路</span></div>
+  <div class="row"><b>C6 不做年度画册导出</b><span>无长图渲染/打印排版；保留画册在线翻页与元数据 CSV 导出</span></div>
+</div>
+
+<h2>实际实现架构</h2><div class="sub">2 核 2G 上，选型的本质是"砍掉哪些进程"——实现比原方案更轻</div>
+<div class="code">
+<span class="c">// 本机开发/单机部署：1 个 Node 进程（HTTP + 进程内 unref Worker），Nginx 可选</span>
+浏览器 ──HTTP/HTTPS──&gt; <b>Nginx</b>（TLS · 限流 · 静态直出 · 永久缓存头；本机开发时由 Node 直出）
+                 ├─ / , /admin      → front/ 与 admin/ 纯静态页面（由原型改造）
+                 ├─ /media/*        → data/derived  <span class="c">sendfile / 流式直出，零应用开销</span>
+                 └─ /api/*          → 127.0.0.1:3000 <b>Node 22 原生 http</b>
+                                        ├─ JWT(HMAC-SHA256) + scrypt 密码哈希
+                                        ├─ <b>node:sqlite</b>（内置 DatabaseSync，WAL，零编译依赖）
+                                        │    └─ image_job 表即任务队列
+                                        └─ <b>进程内 Worker</b>（unref 定时器，串行）
+                                             └─ sharp 可选：有则服务端生成三档 WebP + LQIP
+                                                无则后台页面用 Canvas 生成后提交（零依赖部署）
+<span class="c">常驻 ≈ 60–90 MB；无 Docker / Redis / MySQL / MQ / ES / SSR / 独立 Worker 进程</span>
+</div>
+
+<h2>运行、目录与验证</h2><div class="sub">一条命令启动，一份脚本验收</div>
+<div class="ok-line">✅ <b>55 项端到端检查全部通过</b>：前台浏览 / 互动防刷 / 登录鉴权 / 创作时间补全 / 留言审核 / 上传→派生→发布 / 设置锁定 / CSV 导出 / 静态资源。</div>
+<div class="code">
+<span class="c"># 本地启动（Windows 双击 start.bat；Linux/macOS 用 start.sh）</span>
+cd app &amp;&amp; bash start.sh            <span class="c"># 首次启动自动生成 240 件演示作品</span>
+node app/scripts/check.js        <span class="c"># 端到端验收（服务需已启动）</span>
+node app/scripts/seed.js --force <span class="c"># 重建演示数据</span>
+node app/scripts/init.js --check <span class="c"># 管理员密码自检</span>
+
+<span class="c"># 目录</span>
+app/server/    config.js db.js auth.js http.js image.js api-public.js api-admin.js index.js schema.sql
+app/front/     index.html app.js assets/         <span class="c"># 前台（原型 + 数据适配层）</span>
+app/admin/     index.html app.js                <span class="c"># 后台（原型 + 登录与真实工作流）</span>
+app/scripts/   seed.js init.js check.js
+app/data/      db/gallery.db | original/ | derived/ | tmp/
+deploy/        nginx.conf · nginx-gallery.conf（线上实况）· gallery-api.service · schema.sql · backup.sh · smoke.sh · .env.example
+
+<span class="c"># 线上部署实况（124.220.187.124 / CentOS 7 / systemd 219 / nginx 1.23.4）</span>
+Node 22.16.0 linux-x64-glibc-217 → /opt/node22/   <span class="c"># 官方 Node 22 需 glibc 2.28，CentOS 7 是 2.17</span>
+代码 /opt/gallery · 数据 /data/gallery · 环境 /etc/gallery.env
+systemctl enable --now gallery-api   <span class="c"># MemoryLimit=200M，实测常驻约 16 MB</span>
+nginx 主配置 http{} 末尾 include /app/nginx/conf/gallery.conf（与 chat.zhnyg.com 共用 80/443，按 Host 精确匹配 IP）
+</div>
+
+<h2>迭代规划</h2><div class="sub">P0 已跑通闭环，P1 把「丰富」做实，P2 做惊喜与仪式感</div>
+<table>
+<thead><tr><th style="width:130px">版本</th><th>前台</th><th>后台 / 基建</th></tr></thead>
+<tbody>
+<tr><td><span class="pill p1">MVP · P0 ✓</span></td><td>首页 / 时间轴 / 画廊与筛选 / 灯箱 / 小红花·贴纸·留言 / 画册翻页 / 小画家档案 / 分享</td><td>批量上传与校正 / 批次预填 / <b>创作时间补全</b> / 作品库批量编辑 / 模糊时间 / 评论审核 / 看板 / 隐私开关 / 本地派生图直出</td></tr>
+<tr><td><span class="pill p2">V1.1 · P1</span></td><td>色卡找画 / 笔触特写 / 语音与童言 / 收藏夹 / 起名共创 / 分享海报 / 时光机对比 / 成长可视化 / 人气榜</td><td>自动预处理管道 / 去重检测 / EXIF / 自动年龄 / 智能标签建议 / 回收站 / 元数据 CSV 导出 / 互动数据管理</td></tr>
+<tr><td><span class="pill p3">V2.0 · P2</span></td><td>虚拟挂展墙 / 年度小结在线卡 / 画谜·涂色·找不同 / 投票特展 / 沉浸模式 / 深色模式</td><td>每周一画自动排期 / 往期展览归档 / 多版本管理 / 无障碍与动效偏好</td></tr>
+</tbody></table>
+
+<footer>小小画家 · 线上画展　|　PRD V1.1 · ARCH V1.1 · 实现 V1.1<br>演示作品图为程序生成的童趣 SVG，仅用于验证版式与交互；后台上传真实拍摄照片后即自动替换展示内容（原图归档 + 三档图片 + LQIP）</footer>
+</div>
+</body>
+</html>

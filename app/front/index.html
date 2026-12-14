@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小小画家 · 线上画展</title>
+<meta name="description" content="一位小画家的成长美术馆 · 从涂鸦到想象的每一笔">
+<style>
+:root{
+  --bg:#FBF7EF; --paper:#FFFDF8; --ink:#3B3229; --muted:#8B7E6B; --line:#E9DFCC;
+  --red:#F0715B; --yellow:#F5C443; --green:#7DBE7A; --blue:#6CA6DC; --purple:#A98BD1;
+  --pink:#F3A0B6; --shadow:0 8px 30px rgba(105,80,45,.12); --shadow2:0 2px 10px rgba(105,80,45,.08);
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer;border:none;background:none;color:inherit}
+img{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#D9CDB8;border-radius:9px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 顶栏 ---------- */
+header{position:sticky;top:0;z-index:60;background:rgba(251,247,239,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top{height:66px;max-width:1280px;margin:auto;padding:0 24px;display:flex;align-items:center;gap:22px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:.5px;white-space:nowrap}
+.logo .mark{width:34px;height:34px;border-radius:11px;background:var(--yellow);display:grid;place-items:center;transform:rotate(-7deg);box-shadow:var(--shadow2);font-size:19px}
+.logo small{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:2px;margin-top:1px}
+nav{display:flex;gap:4px;margin-left:10px}
+nav button{padding:9px 14px;border-radius:12px;font-size:14px;color:var(--muted);font-weight:600;white-space:nowrap;transition:.2s}
+nav button:hover{background:#F2EADC;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.search{display:flex;align-items:center;gap:7px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 12px;width:200px}
+.search input{border:none;outline:none;background:transparent;font-size:13px;width:100%;color:var(--ink)}
+.icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--paper);display:grid;place-items:center;font-size:16px;position:relative;transition:.2s}
+.icon-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.admin-link{font-size:13px;color:var(--muted);border:1px dashed var(--line);padding:8px 12px;border-radius:12px;white-space:nowrap}
+.admin-link:hover{color:var(--ink);border-style:solid}
+.menu-btn{display:none}
+
+/* ---------- 通用 ---------- */
+.wrap{max-width:1280px;margin:auto;padding:0 24px}
+section.page{display:none;padding:34px 0 80px;animation:fade .45s ease}
+section.page.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec-head{display:flex;align-items:flex-end;gap:14px;margin:38px 0 20px}
+.sec-head h2{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.sec-head .sub{color:var(--muted);font-size:13px;padding-bottom:4px}
+.sec-head .line{flex:1;height:1px;background:var(--line);margin-bottom:9px}
+.more{font-size:13px;color:var(--muted);padding-bottom:4px;white-space:nowrap}
+.more:hover{color:var(--red)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--muted)}
+.btn{background:var(--ink);color:#fff;padding:11px 20px;border-radius:13px;font-size:14px;font-weight:600;transition:.2s}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.btn.soft{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.btn.red{background:var(--red)}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600}
+
+/* ---------- 首页 ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;padding:36px 0 26px}
+.hero h1{font-size:52px;line-height:1.18;font-weight:800;letter-spacing:-1.5px;margin-bottom:18px}
+.hero h1 em{font-style:normal;color:var(--red);position:relative;white-space:nowrap}
+.hero h1 em:after{content:"";position:absolute;left:0;right:0;bottom:2px;height:9px;background:var(--yellow);opacity:.55;border-radius:9px;z-index:-1}
+.hero p{color:var(--muted);font-size:15px;line-height:1.9;max-width:460px;margin-bottom:26px}
+.hero .actions{display:flex;gap:12px;flex-wrap:wrap}
+.hero-art{position:relative}
+.today-card{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:14px;box-shadow:var(--shadow);transform:rotate(1.4deg);transition:.3s}
+.today-card:hover{transform:rotate(0) translateY(-6px)}
+.today-card .frame{border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#EFE7D6}
+.today-card .frame img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.today-meta{display:flex;justify-content:space-between;align-items:center;padding:12px 6px 4px;gap:10px}
+.today-meta b{font-size:15px}
+.today-meta span{font-size:12px;color:var(--muted)}
+.tape{position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-3deg);width:92px;height:26px;background:rgba(245,196,67,.55);border-radius:3px;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:14px 0 6px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;text-align:center}
+.stat .n{font-size:30px;font-weight:800;color:var(--red);line-height:1}
+.stat .l{font-size:12px;color:var(--muted);margin-top:8px}
+.entry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.entry{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px;transition:.25s;cursor:pointer;position:relative;overflow:hidden}
+.entry:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.entry .ic{font-size:30px;margin-bottom:12px}
+.entry h3{font-size:17px;margin-bottom:6px}
+.entry p{font-size:12px;color:var(--muted);line-height:1.7}
+.entry .arrow{position:absolute;right:18px;top:20px;color:var(--muted)}
+.grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+
+/* 作品卡片 */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;overflow:hidden;transition:.25s;cursor:pointer;position:relative}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.card .ph{overflow:hidden;background:#EFE7D6}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:.4s}
+.card:hover .ph img{transform:scale(1.045)}
+.card .info{padding:10px 12px 12px}
+.card .info b{font-size:13px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .info span{font-size:11px;color:var(--muted);display:flex;gap:8px;margin-top:5px}
+.card .warm{position:absolute;top:8px;right:8px;background:rgba(255,253,248,.94);border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;color:var(--red)}
+.card .new{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px}
+.rank{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:8px;background:var(--yellow);display:grid;place-items:center;font-size:12px;font-weight:800;color:#6B4E12}
+
+/* ---------- 时间轴 ---------- */
+.timeline{position:relative;padding-left:52px;margin-top:10px}
+.timeline:before{content:"";position:absolute;left:17px;top:8px;bottom:20px;width:3px;background:linear-gradient(var(--yellow),var(--pink),var(--blue));border-radius:3px}
+.year-group{position:relative;margin-bottom:38px}
+.year-group:before{content:"";position:absolute;left:-41px;top:14px;width:15px;height:15px;border-radius:50%;background:var(--yellow);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--line)}
+.year-h{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.year-h b{font-size:22px;font-weight:800}
+.year-h span{font-size:12px;color:var(--muted)}
+.year-h .mini{margin-left:auto;font-size:12px;color:var(--muted)}
+.year-row{display:grid;grid-template-columns:repeat(6,1fr);gap:13px}
+.milestone{display:inline-flex;align-items:center;gap:7px;background:#FFF3D6;border:1px solid #F0DFAE;border-radius:12px;padding:8px 14px;font-size:12px;color:#8A6B1F;margin-bottom:14px}
+.year-jump{position:sticky;top:78px;z-index:20;display:flex;gap:7px;flex-wrap:wrap;background:rgba(251,247,239,.94);backdrop-filter:blur(8px);padding:10px 0;margin-bottom:8px}
+.year-jump button{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:6px 12px;font-size:12px;color:var(--muted)}
+.year-jump button:hover,.year-jump button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ---------- 画廊 ---------- */
+.filters{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.frow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:6px 0}
+.frow .lab{font-size:12px;color:var(--muted);width:56px;flex-shrink:0}
+.fbtn{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:12px;background:var(--bg);transition:.18s}
+.fbtn:hover{border-color:var(--ink)}
+.fbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dot{width:19px;height:19px;border-radius:50%;border:2px solid transparent;padding:0;transition:.18s}
+.dot:hover{transform:scale(1.2)}
+.dot.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--paper) inset}
+.gbar{display:flex;align-items:center;gap:10px;margin:16px 0 14px;flex-wrap:wrap}
+.gbar .count{font-size:13px;color:var(--muted)}
+.gbar .sp{flex:1}
+select,.inp{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 11px;font-size:12px;outline:none;color:var(--ink)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{padding:7px 11px;font-size:12px;background:var(--paper);color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+.masonry{columns:5;column-gap:15px}
+.masonry .card{break-inside:avoid;margin-bottom:15px;display:inline-block;width:100%}
+.masonry .card .ph{aspect-ratio:auto}
+.gridview{display:grid;grid-template-columns:repeat(5,1fr);gap:15px}
+.gridview .card .ph{aspect-ratio:4/3}
+.empty{text-align:center;padding:70px 20px;color:var(--muted);font-size:14px}
+.loadmore{display:block;margin:26px auto 0}
+
+/* ---------- 灯箱 ---------- */
+.lb{position:fixed;inset:0;z-index:100;background:rgba(40,33,25,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:22px}
+.lb.on{display:flex;animation:fade .25s}
+.lb-box{background:var(--bg);border-radius:22px;width:min(1180px,100%);height:min(860px,94vh);display:grid;grid-template-columns:1.35fr .8fr;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);position:relative}
+.lb-left{background:#EFE7D6;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lb-left img{width:100%;height:100%;object-fit:contain}
+.lb-left.zoom img{width:auto;height:auto;min-width:170%;min-height:170%;cursor:grab;object-fit:none}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:rgba(255,253,248,.9);display:grid;place-items:center;font-size:20px;box-shadow:var(--shadow2)}
+.lb-nav.prev{left:14px}.lb-nav.next{right:14px}
+.lb-nav:hover{background:#fff}
+.lb-tools{position:absolute;left:14px;bottom:14px;display:flex;gap:8px}
+.lb-tools button{background:rgba(255,253,248,.92);border-radius:10px;padding:7px 11px;font-size:12px;font-weight:600}
+.lb-tools button.on{background:var(--ink);color:#fff}
+.lb-right{display:flex;flex-direction:column;overflow:hidden}
+.lb-scroll{overflow-y:auto;padding:24px 26px 20px;flex:1}
+.lb-close{position:absolute;right:18px;top:16px;width:34px;height:34px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-size:18px;z-index:3;box-shadow:var(--shadow2)}
+.lb-title{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:8px}
+.lb-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.story{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--yellow);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.story .lab{font-size:11px;color:var(--muted);margin-bottom:6px}
+.story p{font-size:13px;line-height:1.8}
+.quote{background:#FFF4E2;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;color:#8A6323;margin-bottom:14px;position:relative}
+.quote:before{content:"“";font-size:36px;color:var(--yellow);position:absolute;left:6px;top:-6px;opacity:.7}
+.quote-txt{padding-left:20px}
+.audio{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--muted)}
+.wave{flex:1;display:flex;align-items:center;gap:2px;height:22px}
+.wave i{display:block;width:3px;background:var(--blue);border-radius:3px;opacity:.75}
+.h4{font-size:13px;font-weight:800;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.h4:before{content:"";width:4px;height:14px;border-radius:3px;background:var(--red)}
+.interact{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ia{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:9px 13px;font-size:13px;font-weight:600;transition:.2s}
+.ia:hover{transform:translateY(-2px);box-shadow:var(--shadow2)}
+.ia.active{background:#FFECE7;border-color:var(--red);color:var(--red)}
+.stickers{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}
+.stk{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:20px;display:grid;place-items:center;transition:.18s;position:relative}
+.stk:hover{transform:rotate(-10deg) scale(1.12);border-color:var(--red)}
+.stk small{position:absolute;bottom:-16px;font-size:9px;color:var(--muted);white-space:nowrap;display:none}
+.stk:hover small{display:block}
+.stamped{position:absolute;font-size:38px;transform:rotate(var(--rot));filter:drop-shadow(0 3px 5px rgba(0,0,0,.18));animation:stamp .35s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+@keyframes stamp{from{transform:scale(2.4) rotate(0);opacity:0}to{transform:scale(1) rotate(var(--rot));opacity:1}}
+.cmt{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:9px;font-size:13px;line-height:1.7}
+.cmt .who{font-size:11px;color:var(--muted);margin-bottom:5px;display:flex;gap:8px}
+.cmt.pending{border-style:dashed;opacity:.65}
+.cmt-form{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.cmt-form .row{display:flex;gap:8px;margin-bottom:8px}
+.cmt-form input,.cmt-form textarea,.cmt-form select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:12px;outline:none;background:var(--bg);color:var(--ink)}
+.cmt-form textarea{resize:vertical;min-height:70px;line-height:1.6}
+.cmt-form .hint{font-size:11px;color:var(--muted);margin:8px 0 0;line-height:1.6}
+.rel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.rel .card .info{padding:7px 8px}
+.rel .card .info b{font-size:11px}
+.lb-foot{padding:12px 26px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;background:var(--paper)}
+.lb-foot .sp{flex:1}
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:200;box-shadow:var(--shadow)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.float{position:fixed;font-size:26px;pointer-events:none;z-index:210;animation:fly 1.1s ease-out forwards}
+@keyframes fly{from{opacity:1;transform:translateY(0) scale(.6)}to{opacity:0;transform:translateY(-120px) scale(1.5) rotate(35deg)}}
+
+/* ---------- 画册 ---------- */
+.album{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.25s;cursor:pointer}
+.album:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.album .cov{aspect-ratio:4/3;overflow:hidden;position:relative}
+.album .cov img{width:100%;height:100%;object-fit:cover}
+.album .cov:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(40,33,25,.5))}
+.album .cnt{position:absolute;bottom:10px;right:12px;color:#fff;font-size:11px;z-index:2}
+.album .txt{padding:14px 16px 18px}
+.album h3{font-size:16px;margin-bottom:6px}
+.album p{font-size:12px;color:var(--muted);line-height:1.7}
+.album .tagline{margin-top:10px;font-size:11px;color:var(--red)}
+.reader{position:fixed;inset:0;background:#211C16;z-index:120;display:none;flex-direction:column;color:#fff}
+.reader.on{display:flex}
+.rd-top{display:flex;align-items:center;gap:14px;padding:16px 24px;font-size:13px;opacity:.8}
+.rd-top .sp{flex:1}
+.rd-top button{color:#fff;font-size:13px;opacity:.8}
+.rd-body{flex:1;display:flex;align-items:center;justify-content:center;gap:30px;padding:0 30px 20px;min-height:0}
+.rd-body img{max-height:70vh;max-width:70vw;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.rd-cap{text-align:center;max-width:260px;line-height:1.9}
+.rd-cap h3{font-size:24px;margin-bottom:12px}
+.rd-cap p{font-size:13px;opacity:.75}
+.rd-foot{display:flex;align-items:center;justify-content:center;gap:16px;padding:16px}
+.rd-foot .dots{display:flex;gap:6px}
+.rd-foot .dots i{width:7px;height:7px;border-radius:50%;background:#665C4E}
+.rd-foot .dots i.on{background:var(--yellow);transform:scale(1.4)}
+
+/* ---------- 小画家 ---------- */
+.artist-hero{display:grid;grid-template-columns:190px 1fr;gap:26px;background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:26px;align-items:center}
+.avatar{width:160px;height:160px;border-radius:50%;overflow:hidden;border:6px solid var(--yellow);box-shadow:var(--shadow)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.artist-hero h2{font-size:30px;margin-bottom:8px}
+.artist-hero .bio{font-size:14px;color:var(--muted);line-height:1.9;max-width:600px;margin-bottom:16px}
+.artist-stats{display:flex;gap:26px;flex-wrap:wrap}
+.artist-stats div b{font-size:22px;color:var(--red);display:block}
+.artist-stats div span{font-size:11px;color:var(--muted)}
+.viz{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.viz-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.viz-card h3{font-size:15px;margin-bottom:16px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:130px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.bars .b i{width:100%;border-radius:6px 6px 0 0;display:block;min-height:4px}
+.bars .b span{font-size:10px;color:var(--muted)}
+.colorstack{display:flex;flex-direction:column;gap:9px}
+.colorstack .cr{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted)}
+.colorstack .cr .seg2{display:flex;height:16px;flex:1;border-radius:8px;overflow:hidden}
+.colorstack .cr .seg2 i{display:block}
+.cloud{display:flex;flex-wrap:wrap;gap:8px}
+.cloud span{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.timemachine{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-top:18px}
+.compare{position:relative;height:340px;border-radius:14px;overflow:hidden;margin-top:14px;background:#EFE7D6}
+.compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare .cut{position:absolute;inset:0;overflow:hidden;width:50%}
+.compare .cut img{width:200%;max-width:none;height:100%}
+.compare .handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 8px rgba(0,0,0,.4);cursor:ew-resize}
+.compare .handle:after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font-size:17px;box-shadow:var(--shadow)}
+.compare .lbl{position:absolute;bottom:12px;background:rgba(40,33,25,.7);color:#fff;font-size:11px;padding:5px 10px;border-radius:8px}
+.compare .lbl.l{left:12px}.compare .lbl.r{right:12px}
+
+/* ---------- 留言墙 ---------- */
+.wall{columns:4;column-gap:16px}
+.note{break-inside:avoid;margin-bottom:16px;padding:18px;border-radius:12px;font-size:13px;line-height:1.8;box-shadow:var(--shadow2);transform:rotate(var(--rot));transition:.2s}
+.note:hover{transform:rotate(0) scale(1.02)}
+.note .who{font-size:11px;opacity:.65;margin-top:10px;display:flex;justify-content:space-between}
+.note .to{font-size:11px;margin-top:6px;opacity:.8}
+
+footer{border-top:1px solid var(--line);padding:30px 0;text-align:center;color:var(--muted);font-size:12px;line-height:2}
+
+@media(max-width:1100px){
+  .grid6,.year-row{grid-template-columns:repeat(4,1fr)}
+  .masonry,.gridview{columns:4;grid-template-columns:repeat(4,1fr)}
+  .lb-box{grid-template-columns:1.1fr .9fr}
+  .hero h1{font-size:42px}
+}
+@media(max-width:820px){
+  /* 顶栏与导航 */
+  .top{height:58px;padding:0 14px;gap:10px}
+  .logo{font-size:16px;gap:8px}
+  .logo .mark{width:30px;height:30px;font-size:16px}
+  .logo small{display:none}
+  nav{display:none;position:absolute;top:58px;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;padding:8px 14px 14px;gap:2px;box-shadow:var(--shadow)}
+  nav.open{display:flex}
+  nav button{text-align:left;padding:12px 14px;font-size:14px;border-radius:10px}
+  .menu-btn{display:grid}
+  .search{width:150px}
+  .icon-btn{width:40px;height:40px}
+  .admin-link{display:none}
+  /* 版式骨架 */
+  .wrap{padding:0 14px}
+  section.page{padding:20px 0 60px}
+  .sec-head{margin:26px 0 16px;gap:8px;flex-wrap:wrap}
+  .sec-head h2{font-size:21px}
+  .sec-head .sub{font-size:11px;width:100%;padding:0;order:3}
+  .sec-head .line{display:none}
+  .more{font-size:12px}
+  /* 首页 */
+  .hero{grid-template-columns:1fr;gap:22px;padding:16px 0 10px}
+  .hero h1{font-size:30px;letter-spacing:-.6px;margin-bottom:12px}
+  .hero p{font-size:13px;line-height:1.8;margin-bottom:18px}
+  .hero .actions{gap:8px}
+  .hero .actions .btn{padding:10px 14px;font-size:13px}
+  .today-card{border-radius:18px;padding:10px;transform:rotate(.6deg)}
+  .tape{width:70px;height:20px}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0 4px}
+  .stat{padding:14px 8px}
+  .stat .n{font-size:22px}
+  .stat .l{font-size:10px;margin-top:6px}
+  .entry{padding:16px}
+  .entry .ic{font-size:24px;margin-bottom:8px}
+  .entry h3{font-size:15px}
+  .entry p{font-size:11px}
+  .entry-grid,.grid4,.viz{grid-template-columns:1fr 1fr}
+  .grid6,.year-row{grid-template-columns:repeat(3,1fr)}
+  .masonry{columns:3;column-gap:12px}.gridview{grid-template-columns:repeat(3,1fr);gap:12px}
+  .card .info{padding:9px 10px 11px}
+  .card .info b{font-size:12px}
+  /* 筛选与画廊 */
+  .filters{padding:12px;margin-bottom:12px}
+  .frow{gap:6px;padding:4px 0}
+  .frow .lab{width:44px;font-size:11px}
+  .fbtn{padding:7px 11px;min-height:34px}
+  .dot{width:26px;height:26px}
+  .gbar{gap:8px;margin:12px 0}
+  .gbar .count{font-size:12px}
+  .seg button{min-height:36px}
+  select,.inp{padding:8px;font-size:12px}
+  /* 时间轴 */
+  .year-jump{top:58px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 0}
+  .year-jump::-webkit-scrollbar{display:none}
+  .year-jump button{flex:0 0 auto;min-height:34px}
+  .timeline{padding-left:26px}
+  .timeline:before{left:8px}
+  .year-group{margin-bottom:26px}
+  .year-group:before{left:-24px;width:13px;height:13px;border-width:3px}
+  .year-h{flex-wrap:wrap;gap:6px}
+  .year-h b{font-size:19px}
+  .year-h span{font-size:11px}
+  .year-h .mini{display:none}
+  .year-row{gap:10px}
+  /* 画册 / 小画家 */
+  .album .txt{padding:12px}
+  .album h3{font-size:14px}
+  .artist-hero{grid-template-columns:1fr;text-align:center;justify-items:center;padding:18px;gap:14px}
+  .avatar{width:110px;height:110px;border-width:4px}
+  .artist-hero h2{font-size:24px}
+  .artist-hero .bio{font-size:12px;line-height:1.8}
+  .artist-stats{gap:14px;justify-content:center}
+  .artist-stats div b{font-size:18px}
+  .viz{gap:10px}
+  .viz-card{padding:16px}
+  .viz-card h3{font-size:13px}
+  .timemachine{padding:16px}
+  .compare{height:240px}
+  .bars{height:110px}
+  /* 寄语墙 */
+  .wall{columns:2;column-gap:10px}
+  .note{padding:14px}
+  /* 灯箱：全屏纵向，上图下文 */
+  .lb{padding:0}
+  .lb-box{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;grid-template-columns:1fr;grid-template-rows:minmax(0,42%) minmax(0,58%)}
+  .lb-close{right:12px;top:12px;width:40px;height:40px;font-size:16px}
+  .lb-scroll{padding:16px 16px 24px}
+  .lb-title{font-size:20px}
+  .lb-tools{left:10px;bottom:10px;gap:6px;flex-wrap:wrap}
+  .lb-tools button{font-size:11px;padding:7px 9px}
+  .lb-nav{width:44px;height:44px;font-size:22px}
+  .lb-nav.prev{left:8px}.lb-nav.next{right:8px}
+  .lb-foot{padding:10px 16px}
+  .lb-meta{margin-bottom:12px}
+  .story,.quote{padding:12px}
+  .rel{gap:6px}
+  /* 画册阅读器 */
+  .rd-top{padding:12px 14px}
+  .rd-body{flex-direction:column;gap:10px;padding:0 16px 10px}
+  .rd-body img{order:1;max-width:100%;max-height:48vh}
+  .rd-cap{order:2;max-width:100%}
+  .rd-cap h3{font-size:19px;margin-bottom:6px}
+  .rd-cap p{font-size:12px}
+  .rd-foot{padding:12px}
+  .toast{bottom:20px;max-width:calc(100vw - 32px);text-align:center;font-size:12px;padding:11px 16px}
+  footer{padding:22px 14px;font-size:11px}
+}
+@media(max-width:520px){
+  .hero h1{font-size:26px}
+  .grid6,.year-row,.grid4,.viz{grid-template-columns:1fr 1fr}
+  .entry-grid{grid-template-columns:1fr}
+  .masonry{columns:2;column-gap:10px}
+  .masonry .card{margin-bottom:10px}
+  .gridview{grid-template-columns:1fr 1fr;gap:10px}
+  .search{display:none}
+  .wall{columns:1}
+  .lb-box{grid-template-rows:minmax(0,40%) minmax(0,60%)}
+  .interact .ia{font-size:12px;padding:8px 10px}
+  .stk{width:40px;height:40px}
+  .cmt-form{padding:12px}
+  .cmt-form .row{flex-wrap:wrap}
+  .cmt-form .row select{width:100%}
+  .compare{height:200px}
+  .viz{grid-template-columns:1fr}
+  .artist-stats{gap:12px}
+}
+@media(max-width:360px){
+  .grid6,.year-row{gap:8px}
+  .stats{gap:8px}
+  .stat .n{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo"><span class="mark">🎨</span><div>小小画家<small>LITTLE ARTIST GALLERY</small></div></div>
+    <nav id="nav">
+      <button class="on" data-go="home">首页 · 门厅</button>
+      <button data-go="timeline">成长时间轴</button>
+      <button data-go="gallery">作品画廊</button>
+      <button data-go="albums">主题画册</button>
+      <button data-go="artist">小画家</button>
+      <button data-go="wall">寄语墙</button>
+    </nav>
+    <div class="top-right">
+      <div class="search"><span>🔍</span><input id="q" placeholder="搜画名、标签、年份…"></div>
+      <button class="icon-btn" id="favBtn" title="我的收藏">♡<span class="badge" id="favN" style="display:none">0</span></button>
+      <button class="icon-btn menu-btn" id="menuBtn">☰</button>
+      <a class="admin-link" href="/admin/" target="_blank">⚙ 后台管理</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ 首页 ============ -->
+<section class="page on" id="home">
+  <div class="hero">
+    <div>
+      <h1>每一张随手拍下的画，<br>都值得被<em>郑重地</em>看见。</h1>
+      <p>这里收藏着一位小画家从涂鸦到想象的每一笔。按时间逛、按颜色找、按主题看展，也可以留下一朵小红花、一枚贴纸，或一句想对他说的话。</p>
+      <div class="actions">
+        <button class="btn" onclick="go('timeline')">🕰 从时间轴开始逛</button>
+        <button class="btn soft" onclick="go('gallery')">🖼 直接看全部作品</button>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="tape"></div>
+      <div class="today-card">
+        <div class="frame" id="todayFrame"></div>
+        <div class="today-meta"><div><b id="todayTitle">今日一画</b><br><span id="todaySub"></span></div><span class="pill" style="background:#FFF0D6;color:#996F16">馆长推荐 ✦</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="sec-head"><h2>从这里开始逛</h2><span class="sub">三种完全不同的看展方式</span><div class="line"></div></div>
+  <div class="entry-grid">
+    <div class="entry" onclick="go('timeline')"><span class="arrow">→</span><div class="ic">🕰️</div><h3>成长时间轴</h3><p>顺着年份往下走，看握笔、用色和想象力是怎么一点点长出来的。</p></div>
+    <div class="entry" onclick="go('gallery')"><span class="arrow">→</span><div class="ic">🖼️</div><h3>作品画廊</h3><p>瀑布流、色卡找画、主题筛选，还有「手气不错」随机逛逛。</p></div>
+    <div class="entry" onclick="go('albums')"><span class="arrow">→</span><div class="ic">📖</div><h3>主题画册 · 特展</h3><p>馆长把作品编成一本本可以翻页的小画册，每页都配了话。</p></div>
+  </div>
+
+  <div class="sec-head"><h2>最新上架</h2><span class="sub">刚整理好的一批</span><div class="line"></div><button class="more" onclick="go('gallery')">查看全部 →</button></div>
+  <div class="grid6" id="latest"></div>
+
+  <div class="sec-head"><h2>大家最喜欢</h2><span class="sub">近 30 天收到最多小红花</span><div class="line"></div></div>
+  <div class="grid6" id="popular"></div>
+</section>
+
+<!-- ============ 时间轴 ============ -->
+<section class="page" id="timeline">
+  <div class="sec-head" style="margin-top:4px"><h2>成长时间轴</h2><span class="sub">一年一年，慢慢长大</span><div class="line"></div></div>
+  <div class="year-jump" id="yearJump"></div>
+  <div class="timeline" id="timelineBox"></div>
+</section>
+
+<!-- ============ 画廊 ============ -->
+<section class="page" id="gallery">
+  <div class="sec-head" style="margin-top:4px"><h2>作品画廊</h2><span class="sub" id="galleryHint">点开任意一张看看</span><div class="line"></div></div>
+  <div class="filters">
+    <div class="frow"><span class="lab">年份</span><span id="fYear"></span></div>
+    <div class="frow"><span class="lab">主题</span><span id="fTheme"></span></div>
+    <div class="frow"><span class="lab">材质</span><span id="fMedium"></span></div>
+    <div class="frow"><span class="lab">主色调</span><span id="fColor" style="display:flex;gap:8px;align-items:center"></span></div>
+    <div class="frow" style="border-top:1px dashed var(--line);margin-top:6px;padding-top:12px"><span class="lab"></span><button class="fbtn" id="clearF">✕ 清空筛选</button></div>
+  </div>
+  <div class="gbar">
+    <span class="count" id="gCount"></span><span class="sp"></span>
+    <div class="seg"><button id="vMason" class="on" title="瀑布流">▤ 瀑布流</button><button id="vGrid" title="等距网格">▦ 网格</button></div>
+    <select id="sortBy"><option value="created_desc">最新创作</option><option value="created_asc">最早创作</option><option value="hot">最多互动</option><option value="random">🎲 手气不错</option></select>
+  </div>
+  <div id="gList" class="masonry"></div>
+  <button class="btn soft loadmore" id="loadMore">再加载一些 ↓</button>
+</section>
+
+<!-- ============ 画册 ============ -->
+<section class="page" id="albums">
+  <div class="sec-head" style="margin-top:4px"><h2>主题画册 · 特展</h2><span class="sub">同一批作品，换一种方式讲一个故事</span><div class="line"></div></div>
+  <div class="grid4" id="albumList"></div>
+</section>
+
+<!-- ============ 小画家 ============ -->
+<section class="page" id="artist">
+  <div class="sec-head" style="margin-top:4px"><h2>小画家主页</h2><span class="sub">数据背后，是慢慢长大的一个人</span><div class="line"></div></div>
+  <div class="artist-hero">
+    <div class="avatar" id="avatarBox"></div>
+    <div>
+      <h2>小满</h2>
+      <p class="bio">从 3 岁那年第一张「看不出是什么」的涂鸦开始，画过会飞的鱼、六种颜色的太阳、还有一整个住在云上的动物园。这里是他/她一点点长出来的样子。</p>
+      <div class="artist-stats" id="artistStats"></div>
+    </div>
+  </div>
+
+  <div class="timemachine">
+    <h3 style="font-size:16px">🕰 时光机 · 同年同题对比</h3>
+    <p style="font-size:12px;color:var(--muted);margin-top:6px">拖动中间的滑块，看看同样画「房子」，几年之间发生了什么变化。</p>
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:12px;color:var(--muted)">选一个主题：</span><span id="tmThemes"></span></div>
+    <div class="compare" id="compare"><img id="cmpNew"><div class="cut" id="cmpCut"><img id="cmpOld"></div><div class="handle" id="cmpHandle"></div><span class="lbl l" id="cmpLblOld"></span><span class="lbl r" id="cmpLblNew"></span></div>
+  </div>
+
+  <div class="viz">
+    <div class="viz-card"><h3>📊 每年画了多少张</h3><div class="bars" id="yearBars"></div></div>
+    <div class="viz-card"><h3>🎨 用色偏好演变</h3><div class="colorstack" id="colorStack"></div></div>
+    <div class="viz-card"><h3>☁️ 都爱画些什么</h3><div class="cloud" id="cloud"></div></div>
+    <div class="viz-card"><h3>🏅 收到的鼓励</h3><div id="encourage" style="font-size:13px;line-height:2;color:var(--muted)"></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap" id="milestones"></div></div>
+  </div>
+</section>
+
+<!-- ============ 寄语墙 ============ -->
+<section class="page" id="wall">
+  <div class="sec-head" style="margin-top:4px"><h2>寄语墙</h2><span class="sub">想对小画家说的话</span><div class="line"></div><button class="more" onclick="go('gallery')">去留一句 →</button></div>
+  <div class="wall" id="wallBox"></div>
+</section>
+
+</main>
+
+<footer>小小画家 · 线上画展<br>每一张随手拍下的画，都值得被郑重地看见。</footer>
+
+<!-- ============ 灯箱 ============ -->
+<div class="lb" id="lb">
+ <div class="lb-box">
+  <button class="lb-close" onclick="closeLb()">✕</button>
+  <div class="lb-left" id="lbLeft">
+    <img id="lbImg">
+    <button class="lb-nav prev" onclick="lbStep(-1)">‹</button>
+    <button class="lb-nav next" onclick="lbStep(1)">›</button>
+    <div class="lb-tools">
+      <button id="zoomBtn" onclick="toggleZoom()">🔍 放大看笔触</button>
+      <button onclick="toggleImmersive()">🕯 沉浸模式</button>
+      <button id="favInLb" onclick="toggleFav()">♡ 收藏</button>
+    </div>
+  </div>
+  <div class="lb-right">
+    <div class="lb-scroll" id="lbScroll"></div>
+    <div class="lb-foot">
+      <button class="ia" onclick="shareArt()">🔗 分享这张</button>
+      <span class="sp"></span>
+    </div>
+  </div>
+ </div>
+</div>
+
+<!-- ============ 画册阅读器 ============ -->
+<div class="reader" id="reader">
+  <div class="rd-top"><span id="rdTitle"></span><span class="sp"></span><button onclick="readerAuto()" id="autoBtn">▶ 自动播放</button><button onclick="closeReader()">✕ 关闭</button></div>
+  <div class="rd-body"><div class="rd-cap" id="rdCap"></div><img id="rdImg"></div>
+  <div class="rd-foot"><button onclick="rdStep(-1)" style="font-size:20px">‹</button><div class="dots" id="rdDots"></div><button onclick="rdStep(1)" style="font-size:20px">›</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   1. 童趣画作生成器（SVG → dataURI），让原型有真实的儿童画观感
+   ========================================================= */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const PAL={
+  warm:{paper:'#FFF6E2',sky:'#BFE3F2',c:['#F2705B','#F5C443','#7DBE7A','#6CA6DC','#A98BD1','#3B3229']},
+  cool:{paper:'#F3F8FF',sky:'#D8ECFA',c:['#4E8FD6','#67C3B5','#F5C443','#F0809B','#8A7BD1','#3B3229']},
+  candy:{paper:'#FFF3F6',sky:'#FCE3EC',c:['#F0809B','#F5C443','#A98BD1','#7DBE7A','#6CA6DC','#3B3229']},
+  earth:{paper:'#F7F1E1',sky:'#E7EDD6',c:['#C98A4B','#8FA86A','#E2B356','#A76C5B','#6E8FA0','#3B3229']}
+};
+function artSVG(kind,pal,seed){
+  const r=rng(seed),P=PAL[pal],c=P.c,pick=n=>c[Math.floor(r()*n)];
+  const j=()=>(r()*4-2).toFixed(1);
+  let g='';
+  const sky=`<rect width='400' height='300' fill='${P.sky}'/>`;
+  const ground=`<path d='M0 225 Q100 ${215+j()} 200 226 T400 224 L400 300 L0 300Z' fill='${c[2]}' opacity='.9'/>`;
+  const sun=(x,y,col)=>`<g><circle cx='${x}' cy='${y}' r='27' fill='${col}'/>${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return `<line x1='${x+Math.cos(a)*33}' y1='${y+Math.sin(a)*33}' x2='${x+Math.cos(a)*45}' y2='${y+Math.sin(a)*45}' stroke='${col}' stroke-width='4' stroke-linecap='round'/>`}).join('')}</g>`;
+  const cloud=(x,y,s=1)=>`<g transform='translate(${x} ${y}) scale(${s})'><ellipse cx='0' cy='0' rx='26' ry='15' fill='#fff' opacity='.9'/><ellipse cx='-18' cy='5' rx='17' ry='11' fill='#fff' opacity='.9'/><ellipse cx='18' cy='4' rx='19' ry='12' fill='#fff' opacity='.9'/></g>`;
+  const flower=(x,y,col)=>`<g transform='translate(${x} ${y})'><line x1='0' y1='0' x2='0' y2='22' stroke='${c[2]}' stroke-width='3'/>${Array.from({length:6},(_,i)=>{const a=i*Math.PI/3;return `<circle cx='${Math.cos(a)*8}' cy='${Math.sin(a)*8}' r='6' fill='${col}'/>`}).join('')}<circle r='5' fill='${c[1]}'/></g>`;
+  const house=(x,y)=>`<g transform='translate(${x} ${y})'><path d='M-48 0 L0 -42 L48 0Z' fill='${c[0]}' stroke='${c[5]}' stroke-width='3'/><rect x='-40' y='0' width='80' height='60' fill='${c[1]}' stroke='${c[5]}' stroke-width='3'/><rect x='-11' y='28' width='22' height='32' fill='${c[3]}' stroke='${c[5]}' stroke-width='2.5'/><rect x='22' y='12' width='17' height='17' fill='${c[3]}' stroke='${c[5]}' stroke-width='2.5'/><rect x='-31' y='12' width='17' height='17' fill='${c[3]}' stroke='${c[5]}' stroke-width='2.5'/></g>`;
+  const fish=(x,y,s=1,col=c[0])=>`<g transform='translate(${x} ${y}) scale(${s})'><ellipse cx='0' cy='0' rx='48' ry='28' fill='${col}' stroke='${c[5]}' stroke-width='3'/><path d='M44 0 L78 -25 L78 25Z' fill='${c[1]}' stroke='${c[5]}' stroke-width='3'/><circle cx='-22' cy='-7' r='5' fill='${c[5]}'/><path d='M-5 -20 Q0 0 -5 20' stroke='${c[1]}' stroke-width='5' fill='none'/><path d='M-40 0 Q-30 12 -20 0' stroke='${c[5]}' stroke-width='2' fill='none'/></g>`;
+  if(kind==='house'){g=sky+cloud(70,55,.9)+sun(325,62,c[1])+ground+house(190,170)+flower(55,235,c[0])+flower(345,248,c[4])+`<path d='M0 262 Q200 252 400 264' stroke='${c[5]}' stroke-width='2' fill='none' opacity='.35'/>`}
+  else if(kind==='fish'){g=`<rect width='400' height='300' fill='${c[3]}' opacity='.55'/>`+`<path d='M0 0 H400 V300 H0Z' fill='${P.sky}' opacity='.7'/>`+fish(190,140,1.15)+fish(80,235,.5,c[4])+Array.from({length:7},(_,i)=>`<circle cx='${40+r()*330}' cy='${30+r()*240}' r='${3+r()*7}' fill='none' stroke='#fff' stroke-width='2' opacity='.7'/>`).join('')+Array.from({length:5},(_,i)=>`<path d='M${i*90+15} 300 Q${i*90+5} 250 ${i*90+30} 225' stroke='${c[2]}' stroke-width='5' fill='none'/>`).join('')}
+  else if(kind==='dino'){g=sky+cloud(300,50,.8)+sun(65,60,c[1])+ground+`<g stroke='${c[5]}' stroke-width='3' stroke-linejoin='round'><path d='M120 215 Q105 160 145 140 Q165 95 205 100 Q245 100 250 135 Q235 150 210 150 Q225 185 215 215Z' fill='${c[2]}'/><circle cx='222' cy='118' r='4' fill='${c[5]}'/>${Array.from({length:5},(_,i)=>`<path d='M${145+i*17} ${140-i*8} l8 -12 l8 12Z' fill='${c[0]}'/>`).join('')}<path d='M145 215 v18 M190 215 v18' stroke-width='7'/></g>`+`<path d='M300 225 L340 160 L380 225Z' fill='${c[4]}' opacity='.7'/>`+flower(55,240,c[0])+flower(370,255,c[1])}
+  else if(kind==='rocket'){g=`<rect width='400' height='300' fill='#2F3A66'/>`+Array.from({length:26},()=>`<circle cx='${r()*400}' cy='${r()*300}' r='${1+r()*2}' fill='#FFF3C4' opacity='${.4+r()*.6}'/>`).join('')+`<circle cx='330' cy='60' r='30' fill='#F7E7A6'/><circle cx='318' cy='52' r='28' fill='#2F3A66'/>`+`<g transform='translate(190 160) rotate(18)'><path d='M0 -75 Q32 -30 28 35 L-28 35 Q-32 -30 0 -75Z' fill='${c[0]}' stroke='#fff' stroke-width='3'/><circle cy='-15' r='14' fill='${P.sky}' stroke='#fff' stroke-width='3'/><path d='M-28 20 L-52 55 L-28 42Z' fill='${c[4]}'/><path d='M28 20 L52 55 L28 42Z' fill='${c[4]}'/><path d='M-14 38 Q0 78 14 38Z' fill='${c[1]}'/></g>`+`<circle cx='75' cy='235' r='26' fill='${c[4]}' opacity='.8'/><ellipse cx='75' cy='235' rx='46' ry='9' fill='none' stroke='${c[1]}' stroke-width='4'/>`}
+  else if(kind==='tree'){g=sky+sun(330,60,c[1])+ground+`<path d='M188 230 L188 130 L212 130 L212 230Z' fill='#A9764B' stroke='${c[5]}' stroke-width='3'/>`+[[170,105,45,c[2]],[230,110,40,c[2]],[200,75,50,c[0]],[145,135,30,c[1]],[255,140,30,c[1]]].map(a=>`<circle cx='${a[0]}' cy='${a[1]}' r='${a[2]}' fill='${a[3]}' stroke='${c[5]}' stroke-width='3'/>`).join('')+Array.from({length:6},()=>`<circle cx='${145+r()*115}' cy='${60+r()*90}' r='6' fill='${c[0]}'/>`).join('')+`<path d='M300 150 q10 -10 20 0 q10 -10 20 0' stroke='${c[5]}' stroke-width='2.5' fill='none'/>`+flower(60,240,c[4])+flower(350,250,c[0])}
+  else if(kind==='family'){const person=(x,y,s,col)=>`<g transform='translate(${x} ${y}) scale(${s})' stroke='${c[5]}' stroke-width='4' stroke-linecap='round'><circle cx='0' cy='-42' r='20' fill='${col}'/><circle cx='-7' cy='-45' r='2.5' fill='${c[5]}' stroke='none'/><circle cx='7' cy='-45' r='2.5' fill='${c[5]}' stroke='none'/><path d='M-8 -35 Q0 -28 8 -35' fill='none' stroke-width='2.5'/><path d='M0 -22 V20 M0 -8 L-22 8 M0 -8 L22 8 M0 20 L-16 48 M0 20 L16 48' fill='none'/></g>`;g=sky+sun(60,55,c[1])+cloud(300,55)+ground+person(120,205,1.1,c[0])+person(200,205,1.3,c[4])+person(285,205,.9,c[3])+flower(350,245,c[0])+`<path d='M0 265 Q200 258 400 266' stroke='${c[5]}' stroke-width='2' fill='none' opacity='.3'/>`}
+  else if(kind==='cat'){g=`<rect width='400' height='300' fill='${P.paper}'/>`+`<g stroke='${c[5]}' stroke-width='3' stroke-linejoin='round'><path d='M110 250 Q100 170 145 165 L255 165 Q300 175 290 250Z' fill='${c[1]}'/><circle cx='200' cy='120' r='58' fill='${c[1]}'/><path d='M155 78 L150 30 L188 62Z' fill='${c[1]}'/><path d='M245 78 L250 30 L212 62Z' fill='${c[1]}'/><circle cx='180' cy='112' r='6' fill='${c[5]}' stroke='none'/><circle cx='220' cy='112' r='6' fill='${c[5]}' stroke='none'/><path d='M195 132 L205 132 L200 140Z' fill='${c[0]}' stroke='none'/><path d='M200 140 Q190 150 180 143 M200 140 Q210 150 220 143' fill='none' stroke-width='2'/><path d='M160 135 L125 128 M160 143 L128 145 M240 135 L275 128 M240 143 L272 145' fill='none' stroke-width='2'/><path d='M290 240 Q340 235 335 190' fill='none' stroke-width='12' stroke='${c[1]}'/></g>`+`<circle cx='95' cy='245' r='26' fill='${c[4]}' stroke='${c[5]}' stroke-width='3'/><path d='M75 235 Q95 255 115 235 M80 255 Q95 235 112 258' stroke='${c[0]}' stroke-width='2.5' fill='none'/>`}
+  else if(kind==='rainbow'){g=sky+[0,1,2,3,4,5].map((i)=>`<path d='M${40+i*13} 230 A${160-i*13} ${160-i*13} 0 0 1 ${360-i*13} 230' stroke='${c[i]}' stroke-width='13' fill='none' stroke-linecap='round'/>`).join('')+cloud(50,225,1.1)+cloud(350,225,1.1)+cloud(200,55,.8)+sun(330,60,c[1])+Array.from({length:9},()=>`<line x1='${r()*400}' y1='${80+r()*110}' x2='${r()*400-6}' y2='${95+r()*110}' stroke='${c[3]}' stroke-width='2' opacity='.6'/>`).join('')+ground}
+  else if(kind==='flower'){g=`<rect width='400' height='300' fill='${P.paper}'/>`+`<path d='M165 200 L235 200 L222 285 L178 285Z' fill='${c[3]}' stroke='${c[5]}' stroke-width='3'/>`+Array.from({length:7},(_,i)=>{const x=105+i*32,y=95+Math.sin(i*1.3)*45;return `<g><line x1='${x}' y1='${y}' x2='200' y2='205' stroke='${c[2]}' stroke-width='3'/>${Array.from({length:6},(_,k)=>{const a=k*Math.PI/3;return `<circle cx='${x+Math.cos(a)*11}' cy='${y+Math.sin(a)*11}' r='9' fill='${c[i%5]}' stroke='${c[5]}' stroke-width='1.5'/>`}).join('')}<circle cx='${x}' cy='${y}' r='6' fill='${c[1]}'/></g>`}).join('')+`<path d='M330 60 q12 -14 24 0 q12 -14 24 0 q-12 16 -24 16 q-12 0 -24 -16Z' fill='${c[4]}' stroke='${c[5]}' stroke-width='2'/>`}
+  else if(kind==='car'){g=sky+sun(330,55,c[1])+cloud(80,50,.8)+`<rect y='215' width='400' height='85' fill='#9C9384'/><path d='M0 265 H400' stroke='#fff' stroke-width='4' stroke-dasharray='26 22'/>`+`<g stroke='${c[5]}' stroke-width='3'><rect x='110' y='165' width='180' height='48' rx='10' fill='${c[0]}'/><path d='M145 165 L165 128 L235 128 L255 165Z' fill='${c[3]}'/><rect x='172' y='135' width='28' height='26' fill='${P.sky}'/><rect x='205' y='135' width='26' height='26' fill='${P.sky}'/><circle cx='150' cy='215' r='19' fill='${c[5]}'/><circle cx='150' cy='215' r='8' fill='#ddd'/><circle cx='255' cy='215' r='19' fill='${c[5]}'/><circle cx='255' cy='215' r='8' fill='#ddd'/></g>`+`<path d='M355 215 V120' stroke='${c[5]}' stroke-width='5'/><circle cx='355' cy='108' r='8' fill='${c[0]}'/><circle cx='355' cy='128' r='8' fill='${c[1]}'/><circle cx='355' cy='148' r='8' fill='${c[2]}'/>`}
+  else {g=sky+cloud(80,60,.8)+ground+`<path d='M0 170 Q150 150 400 165' stroke='#A9764B' stroke-width='9' fill='none'/>`+[[140,130,c[0]],[240,120,c[4]],[310,145,c[1]]].map((b,i)=>`<g><ellipse cx='${b[0]}' cy='${b[1]}' rx='26' ry='19' fill='${b[2]}' stroke='${c[5]}' stroke-width='3'/><circle cx='${b[0]+16}' cy='${b[1]-9}' r='12' fill='${b[2]}' stroke='${c[5]}' stroke-width='3'/><path d='M${b[0]+27} ${b[1]-9} l12 4 l-12 5Z' fill='${c[1]}'/><circle cx='${b[0]+19}' cy='${b[1]-11}' r='2' fill='${c[5]}'/></g>`).join('')+flower(60,240,c[4])}
+  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><defs><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='${seed%97}' result='n'/><feDisplacementMap in='SourceGraphic' in2='n' scale='3.2'/></filter><filter id='gr'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='7'/><feColorMatrix type='saturate' values='0'/></filter></defs><rect width='400' height='300' fill='${P.paper}'/><g filter='url(#w)' stroke-linecap='round'>${g}</g><rect width='400' height='300' filter='url(#gr)' opacity='.055' style='mix-blend-mode:multiply'/></svg>`;
+}
+function artURI(kind,pal,seed){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSVG(kind,pal,seed))}
+
+/* =========================================================
+   2. 模拟数据（确定性生成，覆盖多年份/主题/材质/色彩）
+   ========================================================= */
+let THEMES=['房子与家','海底世界','恐龙','太空','大树与鸟','一家人','小猫','彩虹','花与花瓶','小汽车','树枝上的鸟'];
+const KINDS=['house','fish','dino','rocket','tree','family','cat','rainbow','flower','car','bird'];
+let MEDIUMS=['蜡笔','水彩','手指画','彩铅','马克笔','水粉','拼贴'];
+let COLORS=[{k:'red',n:'红橙',hex:'#F0715B'},{k:'yellow',n:'明黄',hex:'#F5C443'},{k:'green',n:'草绿',hex:'#7DBE7A'},{k:'blue',n:'天蓝',hex:'#6CA6DC'},{k:'purple',n:'紫粉',hex:'#A98BD1'}];
+const PALS=['warm','cool','candy','earth'];
+const QUOTES=['这是会飞的鱼，它要去云上面找朋友。','太阳有六种颜色，因为早上和晚上不一样。','恐龙不吃肉，它只吃彩虹糖。','这是我们的家，屋顶是红色的，这样下雨也不会找不到。','妈妈的手最大，所以要画得最长。','小猫在等我从幼儿园回来。','火箭上装了冰箱，这样太空里也能吃冰淇淋。','树上住着三只鸟，它们是好朋友。','我画的是明天的天气。'];
+const STORIES=['画完后举着纸在客厅里跑了三圈，非要给每个人看一遍。','幼儿园布置的「我的家」，回家后又自己加了一朵花。','那天刚下完雨，窗外有彩虹，趴在窗台看完就开始画。','第一次尝试把两种颜色叠在一起，发现变成了新的颜色，兴奋了很久。','画到一半说「手累了」，休息半小时回来坚持把尾巴补完。','这张是从一整叠草稿里挑出来的，背面还画了另一半故事。'];
+const TITLES=['会飞的房子','六种颜色的太阳','住在云上的动物园','我的家','海底运动会','不吃肉的恐龙','去太空买冰淇淋','三只小鸟','打瞌睡的猫','雨后的彩虹','送给妈妈的花瓶','开往幼儿园的车','大树上的秘密基地','一家人的星期天','蓝色的鱼群'];
+const NOTES=[
+ ['画里那朵小花我看了好久，颜色搭配真大胆！','外婆','家人'],
+ ['看到一年比一年敢用色了，继续画呀～','李老师','老师'],
+ ['把这张设成了手机壁纸，每天都很开心。','小姨','家人'],
+ ['火箭上装冰箱这个想法太妙了，哈哈。','一位路过的大朋友','朋友'],
+ ['笔触越来越稳了，能感觉到那股认真劲儿。','王老师','老师'],
+ ['六种颜色的太阳，希望每天都有这样的太阳。','爸爸的同事','朋友'],
+ ['想看更多会飞的鱼！','朵朵','朋友'],
+ ['从涂鸦到现在，一页一页翻下来有点感动。','姑姑','家人']
+];
+const STICKERS=[{e:'🌸',n:'真棒'},{e:'🌈',n:'好会配色'},{e:'🦕',n:'想象力满分'},{e:'👏',n:'鼓掌'},{e:'💡',n:'有想法'},{e:'⭐',n:'闪闪发光'},{e:'🐟',n:'好可爱'},{e:'🎈',n:'想收藏'},{e:'🍭',n:'甜甜的'},{e:'🏅',n:'小马良'}];
+let ALBUMS=[
+ {t:'第一年：看不出是什么的画',s:'3–4 岁 · 涂鸦期',f:'那些被认真保存下来的「乱七八糟」',cnt:8,theme:'一家人',pal:'warm',fore:'那时候还握不太稳笔，但每一张都画得特别用力。现在回头看，反倒是最自由的一批。'},
+ {t:'我给世界上色',s:'色彩特展 · 2021–2023',f:'关于红、黄、蓝，还有六种颜色的太阳',cnt:10,theme:'彩虹',pal:'candy',fore:'有一段时期特别迷恋饱和度，恨不得一张纸上出现所有颜色。这个特展专门收集了那些「颜色比形状先说话」的画。'},
+ {t:'动物园住在我家',s:'主题画册 · 动物与想象',f:'会飞的鱼、不吃肉的恐龙、打瞌睡的猫',cnt:9,theme:'小猫',pal:'earth',fore:'孩子给每只动物都编了名字和脾气，画只是故事的第一页。'},
+ {t:'年度汇报展 · 2025',s:'限时特展 · 已归档',f:'这一年最想留下来的 12 张',cnt:12,theme:'太空',pal:'cool',fore:'从一月的第一张到十二月的最后一张，挑了 12 张，算是给这一年办的一场小小的展。'}
+];
+
+let ARTS=[];let _id=1;
+(function build(){
+  const r=rng(20261213);
+  for(let y=2018;y<=2025;y++){
+    const n=4+Math.floor(r()*5);
+    for(let i=0;i<n;i++){
+      const ti=Math.floor(r()*KINDS.length);
+      const pal=PALS[Math.floor(r()*PALS.length)];
+      const color=COLORS[Math.floor(r()*5)];
+      const med=MEDIUMS[Math.floor(r()*MEDIUMS.length)];
+      const month=1+Math.floor(r()*12),day=1+Math.floor(r()*28);
+      const vague=r()>0.72;
+      const seasons=['春','夏','秋','冬'];
+      const dateLabel=vague?`约 ${y} 年${seasons[Math.floor(month/3)%4]}`:`${y}.${String(month).padStart(2,'0')}.${String(day).padStart(2,'0')}`;
+      const a={
+        id:_id++,title:TITLES[Math.floor(r()*TITLES.length)],year:y,month,day,
+        date:`${y}.${String(month).padStart(2,'0')}.${String(day).padStart(2,'0')}`,
+        precision:vague?'vague':'exact',dateLabel,
+        kind:KINDS[ti],pal,theme:THEMES[ti],medium:med,color:color.k,colorHex:color.hex,
+        likes:3+Math.floor(r()*95),stickers:Math.floor(r()*40),comments:Math.floor(r()*9),
+        quote:QUOTES[Math.floor(r()*QUOTES.length)],story:STORIES[Math.floor(r()*STORIES.length)],
+        hasAudio:r()>.62,hasStory:r()>.28,uploadDaysAgo:Math.floor(r()*60),
+        seed:_id*37,uri:''};
+      a.uri=artURI(a.kind,a.pal,a.seed);
+      if(r()>.55)a.title=a.theme+' · '+a.title;
+      ARTS.push(a);
+    }
+  }
+  ARTS.sort((a,b)=>a.year-b.year||a.month-b.month);
+})();
+let TOTAL=ARTS.length;
+let YEARS=[...new Set(ARTS.map(a=>a.year))].sort();
+const byId=id=>ARTS.find(a=>a.id===id);
+const el=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* =========================================================
+   3. 全局状态 / 通用组件
+   ========================================================= */
+const S={section:'home',filters:{year:'',theme:'',medium:'',color:''},sort:'created_desc',view:'masonry',limit:24,cur:null,lbList:[],favs:JSON.parse(localStorage.getItem('little_favs')||'[]'),liked:JSON.parse(localStorage.getItem('little_liked')||'[]'),stamped:JSON.parse(localStorage.getItem('little_stamped')||'{}'),localCmts:JSON.parse(localStorage.getItem('little_cmts')||'[]'),zoom:false,immersive:false};
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function toast(msg){const t=el('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2400)}
+function go(id){
+  S.section=id;document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('on',s.id===id));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+  el('#nav').classList.remove('open');window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
+el('#menuBtn').onclick=()=>el('#nav').classList.toggle('open');
+el('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){S.filters={year:'',theme:'',medium:'',color:''};S.search=e.target.value.trim();go('gallery');renderGallery();toast(S.search?`正在找「${S.search}」`:'')}});
+el('#favBtn').onclick=()=>{if(!S.favs.length){toast('还没有收藏，点开作品点「♡ 收藏」试试');return}S.search='';S.filters={year:'',theme:'',medium:'',color:''};S.favOnly=true;go('gallery');renderGallery();toast(`只看收藏的 ${S.favs.length} 张`)};
+function updateFavN(){const b=el('#favN');b.style.display=S.favs.length?'grid':'none';b.textContent=S.favs.length}
+
+function cardHTML(a,opt={}){
+  const warm=`<span class="warm">🌸 ${a.likes}</span>`;
+  return `<div class="card" data-id="${a.id}" onclick="openLb(${a.id})">
+    <div class="ph" ${opt.grid?'style="aspect-ratio:4/3"':''}><img src="${a.uri}" alt="${esc(a.title)}" loading="lazy"></div>
+    ${opt.rank?`<span class="rank">${opt.rank}</span>`:opt.isNew?`<span class="new">NEW</span>`:''}${warm}
+    <div class="info"><b>${esc(a.title)}</b><span>${a.dateLabel} · ${a.medium} · 约${Math.max(3,a.year-2015)}岁</span></div></div>`;
+}
+function bindCards(root){root.querySelectorAll('.card[data-id]').forEach(c=>{c.onclick=e=>{e.stopPropagation();openLb(+c.dataset.id)}})}
+
+/* =========================================================
+   4. 首页
+   ========================================================= */
+(function home(){
+  const today=ARTS.reduce((m,a)=>a.likes>m.likes?a:m,ARTS[0]);
+  el('#todayFrame').innerHTML=`<img src="${today.uri}" alt="${esc(today.title)}" onclick="openLb(${today.id})">`;
+  el('#todayTitle').textContent=today.title;
+  el('#todaySub').innerHTML=`${today.year} 年 · ${today.medium}　|　「${today.quote.slice(0,14)}…」`;
+  const likes=ARTS.reduce((s,a)=>s+a.likes,0),stick=ARTS.reduce((s,a)=>s+a.stickers,0);
+  el('#stats').innerHTML=[
+    [TOTAL,'幅画作'],['1','位小画家'],[YEARS.length,'横跨的年头'],[likes,'收到的小红花']
+  ].map(x=>`<div class="stat"><div class="n">${x[0]}</div><div class="l">${x[1]}</div></div>`).join('');
+  const latest=[...ARTS].sort((a,b)=>a.uploadDaysAgo-b.uploadDaysAgo).slice(0,6);
+  el('#latest').innerHTML=latest.map(a=>cardHTML(a,{isNew:a.uploadDaysAgo<8})).join('');
+  const pop=[...ARTS].sort((a,b)=>b.likes-a.likes).slice(0,6);
+  el('#popular').innerHTML=pop.map((a,i)=>cardHTML(a,{rank:i+1})).join('');
+  bindCards(el('#latest'));bindCards(el('#popular'));
+})();
+
+/* =========================================================
+   5. 时间轴
+   ========================================================= */
+(function timeline(){
+  el('#yearJump').innerHTML=YEARS.map(y=>`<button data-y="${y}">${y}</button>`).join('')+`<button data-y="all" class="on">全部</button>`;
+  el('#yearJump').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    el('#yearJump').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    const y=b.dataset.y;
+    document.querySelectorAll('.year-group').forEach(g=>g.style.display=(y==='all'||g.dataset.y===y)?'':'none');
+    if(y!=='all')document.querySelector(`.year-group[data-y="${y}"]`).scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  const MS={2018:['✦ 3 岁 · 人生第一张「看不出是什么」的涂鸦'],2020:['✦ 第一次画出一个完整的人'],2021:['🏅 幼儿园画画比赛 · 小小色彩奖'],2023:['✦ 第一次主动说「我要画明天的天气」'],2025:['🎪 办了第一场年度汇报展']};
+  el('#timelineBox').innerHTML=YEARS.map(y=>{
+    const list=ARTS.filter(a=>a.year===y);
+    const age=y-2015;
+    return `<div class="year-group" data-y="${y}">
+      <div class="year-h"><b>${y} 年</b><span>约 ${age} 岁 · 这一年 ${list.length} 张</span><span class="mini">${list[0].medium} / ${list[list.length-1].medium}</span></div>
+      ${MS[y]?MS[y].map(m=>`<div class="milestone">${m}</div>`).join(''):''}
+      <div class="year-row">${list.map(a=>cardHTML(a)).join('')}</div></div>`;
+  }).join('');
+  bindCards(el('#timelineBox'));
+})();
+
+/* =========================================================
+   6. 画廊
+   ========================================================= */
+function fbtn(list,key,label){return list.map(v=>`<button class="fbtn ${S.filters[key]===v?'on':''}" data-k="${key}" data-v="${v}">${label(v)}</button>`).join('')}
+el('#fYear').innerHTML=fbtn(YEARS,'year',v=>v);
+el('#fTheme').innerHTML=fbtn(THEMES,'theme',v=>v);
+el('#fMedium').innerHTML=fbtn(MEDIUMS,'medium',v=>v);
+el('#fColor').innerHTML=COLORS.map(c=>`<button class="dot ${S.filters.color===c.k?'on':''}" data-k="color" data-v="${c.k}" style="background:${c.hex}" title="${c.n}"></button>`).join('')+`<span style="font-size:11px;color:var(--muted);margin-left:6px">按主色调找画</span>`;
+document.querySelectorAll('.fbtn[data-k],.dot[data-k]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.k,v=b.dataset.v;S.filters[k]=S.filters[k]===v?'':v;S.favOnly=false;S.limit=24;
+  document.querySelectorAll(`[data-k="${k}"]`).forEach(x=>x.classList.toggle('on',x.dataset.v===S.filters[k]));
+  renderGallery();
+});
+el('#clearF').onclick=()=>{S.filters={year:'',theme:'',medium:'',color:''};S.search='';S.favOnly=false;S.limit=24;el('#q').value='';document.querySelectorAll('.fbtn[data-k],.dot[data-k]').forEach(x=>x.classList.remove('on'));renderGallery();toast('已清空筛选')};
+el('#sortBy').onchange=e=>{S.sort=e.target.value;S.limit=24;renderGallery()};
+el('#vMason').onclick=()=>{S.view='masonry';el('#vMason').classList.add('on');el('#vGrid').classList.remove('on');renderGallery()};
+el('#vGrid').onclick=()=>{S.view='grid';el('#vGrid').classList.add('on');el('#vMason').classList.remove('on');renderGallery()};
+el('#loadMore').onclick=()=>{S.limit+=24;renderGallery();toast('又加载了一批')};
+
+function filtered(){
+  let l=ARTS.filter(a=>
+    (!S.filters.year||a.year==S.filters.year)&&(!S.filters.theme||a.theme===S.filters.theme)&&
+    (!S.filters.medium||a.medium===S.filters.medium)&&(!S.filters.color||a.color===S.filters.color));
+  if(S.favOnly)l=l.filter(a=>S.favs.includes(a.id));
+  if(S.search){const q=S.search.toLowerCase();l=l.filter(a=>(a.title+a.theme+a.medium+a.year+a.story+a.quote).toLowerCase().includes(q))}
+  const s=S.sort;
+  if(s==='created_desc')l.sort((a,b)=>b.year-a.year||b.month-a.month);
+  if(s==='created_asc')l.sort((a,b)=>a.year-b.year||a.month-b.month);
+  if(s==='hot')l.sort((a,b)=>b.likes-a.likes);
+  if(s==='random')l.sort(()=>Math.random()-.5);
+  return l;
+}
+function renderGallery(){
+  const l=filtered();S.lbList=l.map(a=>a.id);
+  el('#gCount').textContent=`共 ${l.length} 件作品${S.favOnly?'（仅看收藏）':''}${S.search?` · 搜索「${S.search}」`:''}`;
+  const box=el('#gList');box.className=S.view==='grid'?'gridview':'masonry';
+  const show=l.slice(0,S.limit);
+  box.innerHTML=show.length?show.map(a=>cardHTML(a)).join(''):`<div class="empty" style="column-span:all">没有找到符合的画 🖍️<br><br><button class="btn soft" onclick="document.querySelector('#clearF').click()">清空筛选再逛逛</button></div>`;
+  el('#loadMore').style.display=l.length>S.limit?'block':'none';
+  bindCards(box);
+}
+
+/* =========================================================
+   7. 灯箱与互动
+   ========================================================= */
+function openLb(id){
+  const a=byId(id);if(!a)return;S.cur=id;
+  S.lbList=filtered().map(x=>x.id);if(!S.lbList.includes(id))S.lbList=ARTS.map(x=>x.id);
+  S.zoom=false;S.immersive=false;
+  el('#lb').classList.add('on');document.body.style.overflow='hidden';
+  el('.lb-box').style.gridTemplateColumns='';el('.lb-box').style.gridTemplateRows='';
+  el('.lb-right').style.display='flex';
+  el('#lbLeft').classList.remove('zoom');el('#lbLeft').style.background='#EFE7D6';
+  const _i=el('#lbImg');_i.style.left='';_i.style.top='';_i.style.position='';
+  el('#lbLeft').querySelectorAll('.stamped').forEach(x=>x.remove());
+  renderLb();
+}
+function closeLb(){el('#lb').classList.remove('on');document.body.style.overflow=''}
+function lbStep(d){const i=S.lbList.indexOf(S.cur);const n=S.lbList[(i+d+S.lbList.length)%S.lbList.length];openLb(n)}
+function renderLb(){
+  const a=byId(S.cur);
+  const img=el('#lbImg');img.src=a.uri;img.alt=esc(a.title);
+  const stamped=S.stamped[a.id]||[];
+  el('#lbLeft').querySelectorAll('.stamped').forEach(x=>x.remove());
+  stamped.forEach(s=>{
+    const d=document.createElement('div');d.className='stamped';d.textContent=s.e;
+    d.style.setProperty('--rot',s.rot+'deg');d.style.left=s.x+'%';d.style.top=s.y+'%';el('#lbLeft').appendChild(d);
+  });
+  el('#zoomBtn').classList.remove('on');el('#zoomBtn').textContent='🔍 放大看笔触';
+  el('#favInLb').textContent=S.favs.includes(a.id)?'♥ 已收藏':'♡ 收藏';
+  el('#favInLb').classList.toggle('active',S.favs.includes(a.id));
+  const local=S.localCmts.filter(c=>c.id===a.id);
+  const baseCmts=(CMT_CACHE[S.cur]||[]).map(c=>({w:c.who,r:c.role,t:c.text}));
+  const rel=ARTS.filter(x=>x.id!==a.id&&(x.theme===a.theme||x.year===a.year)).slice(0,3);
+  el('#lbScroll').innerHTML=`
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <span class="chip">📅 ${a.dateLabel} 创作</span><span class="chip">🧒 约 ${a.year-2015} 岁</span>
+      <span class="chip">🖍 ${a.medium}</span><span class="chip" style="background:${a.colorHex}33;color:var(--ink)">🎨 ${COLORS.find(c=>c.k===a.color).n}调</span>
+    </div>
+    <div class="lb-title">${esc(a.title)}</div>
+    <div class="lb-meta"><span class="pill" style="background:#EAF3E7;color:#4B7A47">#${a.theme}</span><span class="pill" style="background:#FFF0D6;color:#996F16">${a.year} 年</span>${a.hasAudio?'<span class="pill" style="background:#E8F0FA;color:#3F6FA5">🔊 有语音</span>':''}</div>
+    ${a.hasStory?`<div class="story"><div class="lab">创作故事 · 馆长手记</div><p>${a.story}</p></div>`:''}
+    <div class="quote"><div class="quote-txt">${a.quote}</div><div style="font-size:11px;color:#B08E52;text-align:right;margin-top:6px">—— 小画家当时说</div></div>
+    ${a.hasAudio?`<div class="audio"><button class="ia" style="padding:5px 10px" onclick="toast('▶ 正在播放：小画家的口述')">▶</button><span>听听小画家怎么说 · 0:18</span><span class="wave">${Array.from({length:32},(_,i)=>`<i style="height:${5+Math.abs(Math.sin(i*1.7))*17}px"></i>`).join('')}</span></div>`:''}
+    <div class="h4">送一份鼓励</div>
+    <div class="interact">
+      <button class="ia ${S.liked.includes(a.id)?'active':''}" id="likeBtn" onclick="doLike()">🌸 小红花 <b id="likeN">${a.likes}</b></button>
+      <button class="ia" onclick="shareCurrent()">🔗 分享</button>
+      <button class="ia" onclick="toast('给画起名字：候选名已提交，等馆长挑选～')">✏️ 给它起个名</button>
+    </div>
+    <div class="h4" style="margin-top:14px">盖一枚贴纸 <span style="font-size:11px;font-weight:400;color:var(--muted)">点一下，啪地盖在画上</span></div>
+    <div class="stickers">${STICKERS.map((s,i)=>`<button class="stk" title="${s.n}" onclick="doStamp(${i})">${s.e}<small>${s.n}</small></button>`).join('')}</div>
+    <div class="h4" style="margin-top:24px">留言寄语 <span style="font-size:11px;font-weight:400;color:var(--muted)">已贴 ${baseCmts.length+local.length} 条</span></div>
+    ${local.map(c=>`<div class="cmt pending"><div class="who">${esc(c.w)} · ${c.r}<span>待馆长审核 ⏳</span></div>${esc(c.t)}</div>`).join('')}
+    ${baseCmts.map(c=>`<div class="cmt"><div class="who">${c.w} · ${c.r}<span>已通过</span></div>${c.t}</div>`).join('')}
+    <div class="cmt-form">
+      <div class="row"><input id="cName" placeholder="怎么称呼（选填，默认「一位路过的大朋友」）"><select id="cRole"><option>家人</option><option>老师</option><option>朋友</option><option>其他</option></select></div>
+      <textarea id="cText" placeholder="想对小画家说点什么…（最多 200 字）"></textarea>
+      <div style="display:flex;gap:8px;margin-top:9px"><button class="btn red" onclick="submitCmt()">贴上寄语墙 ✉</button><button class="btn soft" onclick="toast('🎙 语音祝福，敬请期待')">🎙 说一句</button></div>
+      <p class="hint">留言会由馆长审核通过后公开。</p>
+    </div>
+    <div class="h4" style="margin-top:22px">相关的画</div>
+    <div class="rel">${rel.map(x=>cardHTML(x)).join('')}</div>
+    <div style="height:16px"></div>`;
+  bindCards(el('#lbScroll'));
+  el('#lbScroll').scrollTop=0;
+}
+function doLike(){
+  const a=byId(S.cur),b=el('#likeBtn');
+  if(S.liked.includes(a.id)){S.liked=S.liked.filter(x=>x!==a.id);a.likes--;save('little_liked',S.liked)}
+  else{S.liked.push(a.id);a.likes++;save('little_liked',S.liked);
+    const r=b.getBoundingClientRect();for(let i=0;i<5;i++){const f=document.createElement('div');f.className='float';f.textContent='🌸';f.style.left=(r.left+r.width/2+(Math.random()*80-40))+'px';f.style.top=(r.top-10)+'px';f.style.animationDelay=(i*.08)+'s';document.body.appendChild(f);setTimeout(()=>f.remove(),1400)}
+    toast('小红花送到啦 🌸');
+  }
+  el('#likeN').textContent=a.likes;b.classList.toggle('active',S.liked.includes(a.id));
+}
+function doStamp(i){
+  const a=byId(S.cur),s=STICKERS[i];
+  const arr=S.stamped[a.id]||[];
+  if(arr.length>=8){toast('这张画已经盖满贴纸啦～');return}
+  arr.push({e:s.e,x:8+Math.random()*76,y:8+Math.random()*70,rot:-25+Math.random()*50});
+  S.stamped[a.id]=arr;save('little_stamped',S.stamped);a.stickers++;
+  const d=document.createElement('div');d.className='stamped';d.textContent=s.e;
+  d.style.setProperty('--rot',arr[arr.length-1].rot+'deg');d.style.left=arr[arr.length-1].x+'%';d.style.top=arr[arr.length-1].y+'%';
+  el('#lbLeft').appendChild(d);toast(`「${s.n}」盖好啦！`);
+}
+function submitCmt(){
+  const t=el('#cText').value.trim();if(!t){toast('先写点什么吧 🖍️');return}
+  const c={id:S.cur,w:el('#cName').value.trim()||'一位路过的大朋友',r:el('#cRole').value,t:t.slice(0,200)};
+  S.localCmts.push(c);save('little_cmts',S.localCmts);byId(S.cur).comments++;
+  el('#cText').value='';renderLb();toast('已提交，馆长审核通过后就会贴上寄语墙 ✉');
+}
+function toggleFav(){
+  const a=byId(S.cur),i=S.favs.indexOf(a.id);
+  if(i>=0){S.favs.splice(i,1);toast('已取消收藏')}else{S.favs.push(a.id);toast('已放进「我的喜欢」♥')}
+  save('little_favs',S.favs);updateFavN();
+  el('#favInLb').textContent=S.favs.includes(a.id)?'♥ 已收藏':'♡ 收藏';el('#favInLb').classList.toggle('active',S.favs.includes(a.id));
+}
+function toggleZoom(){S.zoom=!S.zoom;el('#lbLeft').classList.toggle('zoom',S.zoom);el('#zoomBtn').classList.toggle('on',S.zoom);el('#zoomBtn').textContent=S.zoom?'🔍 恢复全图':'🔍 放大看笔触';toast(S.zoom?'已放大，可以拖拽查看笔触细节':'已恢复全图')}
+function toggleImmersive(){
+  S.immersive=!S.immersive;
+  const box=el('.lb-box');
+  box.style.gridTemplateColumns=S.immersive?'1fr':'';
+  box.style.gridTemplateRows=S.immersive?'1fr':'';
+  el('.lb-right').style.display=S.immersive?'none':'flex';
+  el('#lbLeft').style.background=S.immersive?'#211C16':'#EFE7D6';
+  toast(S.immersive?'沉浸模式 · 按「放大看笔触」下方按钮或 Esc 退出':'已退出沉浸模式');
+}
+function shareArt(){toast('🔗 作品链接已复制，可以发给家人朋友啦');}
+el('#lb').onclick=e=>{if(e.target.id==='lb')closeLb()};
+document.addEventListener('keydown',e=>{
+  if(el('#reader').classList.contains('on')){if(e.key==='ArrowLeft')rdStep(-1);if(e.key==='ArrowRight')rdStep(1);if(e.key==='Escape')closeReader();return}
+  if(!el('#lb').classList.contains('on'))return;
+  if(e.key==='Escape'){if(S.immersive){toggleImmersive()}else closeLb()}
+  if(e.key==='ArrowLeft')lbStep(-1);if(e.key==='ArrowRight')lbStep(1);
+});
+// 放大时拖拽
+(function(){let down=false,sx=0,sy=0,ox=0,oy=0;const L=el('#lbLeft'),I=el('#lbImg');
+  L.addEventListener('mousedown',e=>{if(!S.zoom)return;down=true;sx=e.clientX;sy=e.clientY;ox=I.offsetLeft;oy=I.offsetTop;I.style.cursor='grabbing'});
+  window.addEventListener('mousemove',e=>{if(!down)return;I.style.position='relative';I.style.left=(ox+e.clientX-sx)+'px';I.style.top=(oy+e.clientY-sy)+'px'});
+  window.addEventListener('mouseup',()=>{down=false;I.style.cursor='grab'});
+})();
+
+/* =========================================================
+   8. 画册与阅读器
+   ========================================================= */
+(function albums(){
+  el('#albumList').innerHTML=ALBUMS.map((a,i)=>`<div class="album" onclick="openReader(${i})">
+    <div class="cov"><img src="${artURI(KINDS[THEMES.indexOf(a.theme)]||'house',a.pal,300+i*71)}"><span class="cnt">${a.cnt} 张作品</span></div>
+    <div class="txt"><h3>${a.t}</h3><p>${a.s}<br>${a.f}</p><div class="tagline">📖 点开翻页看展 →</div></div></div>`).join('');
+})();
+let RD={i:0,page:0,timer:null};
+function openReader(i){RD.i=i;RD.page=0;el('#reader').classList.add('on');document.body.style.overflow='hidden';renderRd()}
+function closeReader(){clearInterval(RD.timer);RD.timer=null;el('#autoBtn').textContent='▶ 自动播放';el('#reader').classList.remove('on');document.body.style.overflow=''}
+function rdLen(){return ALBUMS[RD.i].cnt+2}
+function renderRd(){
+  const a=ALBUMS[RD.i],n=rdLen(),p=RD.page;
+  el('#rdTitle').textContent=`${a.t}　·　${p+1} / ${n}`;
+  const dots=el('#rdDots');dots.innerHTML=Array.from({length:n},(_,k)=>`<i class="${k===p?'on':''}"></i>`).join('');
+  const cap=el('#rdCap'),img=el('#rdImg');
+  if(p===0){cap.innerHTML=`<h3>${a.t}</h3><p>${a.s}</p>`;img.src=artURI(KINDS[THEMES.indexOf(a.theme)]||'house',a.pal,300+RD.i*71);img.style.opacity='.85'}
+  else if(p===n-1){cap.innerHTML=`<h3>尾声</h3><p>谢谢你看到这里。<br>画还会一张张多起来，展也会一直办下去。<br><br>—— 馆长</p>`;img.src=artURI('rainbow',a.pal,999);img.style.opacity='.5'}
+  else{const pick=ARTS[(RD.i*13+p*7)%TOTAL];cap.innerHTML=`<h3>${esc(pick.title)}</h3><p>${pick.year} 年 · ${pick.medium}</p><p style="margin-top:14px;font-size:12px">「${pick.quote}」</p>`;img.src=pick.uri;img.style.opacity='1'}
+}
+function rdStep(d){RD.page=(RD.page+d+rdLen())%rdLen();renderRd()}
+function readerAuto(){if(RD.timer){clearInterval(RD.timer);RD.timer=null;el('#autoBtn').textContent='▶ 自动播放'}else{RD.timer=setInterval(()=>rdStep(1),2600);el('#autoBtn').textContent='⏸ 暂停';toast('自动播放中，可投屏看展')}}
+
+/* =========================================================
+   9. 小画家主页 / 时光机 / 可视化
+   ========================================================= */
+(function artist(){
+  el('#avatarBox').innerHTML=`<img src="${artURI('flower','candy',808)}">`;
+  const likes=ARTS.reduce((s,a)=>s+a.likes,0),stick=ARTS.reduce((s,a)=>s+a.stickers,0);
+  el('#artistStats').innerHTML=[[TOTAL,'幅作品'],[YEARS.length,'年坚持'],[likes,'朵小红花'],[stick,'枚贴纸'],[NOTES.length,'条寄语']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  el('#yearBars').innerHTML=YEARS.map(y=>{const n=ARTS.filter(a=>a.year===y).length;const h=Math.max(8,n/9*100);return `<div class="b"><i style="height:${h}%;background:${COLORS[y%5].hex}"></i><span>${String(y).slice(2)} · ${n}</span></div>`}).join('');
+  el('#colorStack').innerHTML=YEARS.map(y=>{const list=ARTS.filter(a=>a.year===y);const cnt={};list.forEach(a=>cnt[a.color]=(cnt[a.color]||0)+1);return `<div class="cr"><span style="width:34px">${String(y).slice(2)}</span><span class="seg2">${COLORS.map(c=>`<i style="width:${(cnt[c.k]||0)/list.length*100}%;background:${c.hex}"></i>`).join('')}</span></div>`}).join('');
+  el('#cloud').innerHTML=[['房子与家',22,'#F0715B'],['海底世界',18,'#6CA6DC'],['恐龙',16,'#7DBE7A'],['太空',14,'#A98BD1'],['大树与鸟',13,'#7DBE7A'],['一家人',12,'#F5C443'],['小猫',10,'#F3A0B6'],['彩虹',9,'#F5C443'],['花与花瓶',8,'#F0715B']].map(x=>`<span style="background:${x[2]}33;color:var(--ink);font-size:${11+x[1]/4}px">${x[0]}</span>`).join('');
+  el('#encourage').innerHTML=`共收到 <b style="color:var(--red)">${likes}</b> 朵小红花、<b style="color:var(--red)">${stick}</b> 枚贴纸和 <b style="color:var(--red)">${NOTES.length}</b> 条认真写下的寄语。<br>最常用的鼓励是「🌈 好会配色」和「🦕 想象力满分」。<br>被留言最多的画是《${ARTS.reduce((m,a)=>a.comments>m.comments?a:m,ARTS[0]).title}》。`;
+  el('#milestones').innerHTML=['✦ 3 岁第一张涂鸦','✦ 第一次画出完整的人','🏅 幼儿园色彩奖','✦ 开始给画编故事','🎪 第一场年度汇报展'].map(m=>`<span class="pill" style="background:#FFF0D6;color:#996F16">${m}</span>`).join('');
+  // 时光机
+  const tt=[...new Set(ARTS.map(a=>a.theme))].slice(0,6);
+  el('#tmThemes').innerHTML=tt.map(t=>`<button class="fbtn ${t===tt[0]?'on':''}" data-t="${t}">${t}</button>`).join('');
+  el('#tmThemes').querySelectorAll('button').forEach(b=>b.onclick=()=>{el('#tmThemes').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tmLoad(b.dataset.t)});
+  function tmLoad(t){const l=ARTS.filter(a=>a.theme===t).sort((a,b)=>a.year-b.year);if(l.length<2){toast('这个主题还不够对比，换一个试试');return}
+    const old=l[0],nw=l[l.length-1];
+    el('#cmpOld').src=old.uri;el('#cmpNew').src=nw.uri;
+    el('#cmpLblOld').textContent=`${old.year} · 约 ${old.year-2015} 岁`;el('#cmpLblNew').textContent=`${nw.year} · 约 ${nw.year-2015} 岁`;
+  }
+  window.tmLoad=tmLoad;tmLoad(tt[0]);
+  // 拖拽对比
+  const cmp=el('#compare'),cut=el('#cmpCut'),hd=el('#cmpHandle');let drag=false;
+  const move=e=>{if(!drag)return;const r=cmp.getBoundingClientRect(),x=Math.max(0,Math.min(1,((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width));cut.style.width=x*100+'%';hd.style.left=x*100+'%'};
+  hd.addEventListener('mousedown',()=>drag=true);hd.addEventListener('touchstart',()=>drag=true,{passive:true});
+  window.addEventListener('mousemove',move);window.addEventListener('touchmove',move,{passive:true});
+  window.addEventListener('mouseup',()=>drag=false);window.addEventListener('touchend',()=>drag=false);
+})();
+
+/* =========================================================
+   10. 寄语墙
+   ========================================================= */
+(function wall(){
+  const bgs=['#FFF3D6','#EAF3E7','#FDE9EC','#E8F0FA','#F3EAFA','#FFF0E2'];
+  const list=NOTES.map((n,i)=>({w:n[1],r:n[2],t:n[0],to:ARTS[i*7%TOTAL].title,bg:bgs[i%bgs.length],rot:-2+((i*7)%5)}));
+  S.localCmts.forEach((c,i)=>list.unshift({w:c.w,r:c.r,t:c.t,to:byId(c.id).title,bg:'#F1EDE5',rot:1,pending:true}));
+  el('#wallBox').innerHTML=list.map(n=>`<div class="note" style="background:${n.bg};--rot:${n.rot}deg">${n.pending?'<span style="font-size:10px;opacity:.6">⏳ 待审核（仅自己可见）</span><br>':''}${esc(n.t)}<div class="to">→ 送给《${esc(n.to)}》</div><div class="who"><span>${esc(n.w)} · ${n.r}</span><span>♡</span></div></div>`).join('');
+})();
+
+updateFavN();renderGallery();
+</script>
+<script src="app.js"></script>
+</body>
+</html>

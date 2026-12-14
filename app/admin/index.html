@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小小画家 · 线上画展 — 后台管理</title>
+<style>
+:root{--bg:#F6F4EE;--panel:#FFFFFF;--ink:#2E2822;--muted:#8B8377;--line:#E8E3D9;--side:#2E2822;
+--red:#E96954;--yellow:#F0BE3E;--green:#6FB273;--blue:#5E96CF;--purple:#9B7CCB;--shadow:0 4px 18px rgba(50,40,25,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:13px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;font-size:13px}
+button{cursor:pointer;border:none;background:none;color:inherit}
+img{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#D6CFC2;border-radius:8px}
+.app{display:flex;min-height:100vh}
+
+/* ---- 侧栏 ---- */
+aside{width:228px;background:var(--side);color:#DCD5C9;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:22px 20px 18px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #433C33}
+.brand .mk{width:34px;height:34px;border-radius:10px;background:var(--yellow);display:grid;place-items:center;font-size:18px;transform:rotate(-6deg)}
+.brand b{font-size:15px;color:#fff;display:block}.brand small{font-size:10px;opacity:.55;letter-spacing:1px}
+.sidenav{padding:12px 10px;overflow-y:auto;flex:1}
+.sidenav .grp{font-size:10px;opacity:.42;letter-spacing:1.5px;padding:14px 12px 7px}
+.sidenav button{width:100%;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:9px;text-align:left;font-size:13px;color:#BDB5A8;transition:.18s;margin-bottom:2px}
+.sidenav button:hover{background:#3C352D;color:#fff}
+.sidenav button.on{background:var(--yellow);color:#3A2F14;font-weight:700}
+.sidenav button .ic{width:18px;text-align:center;font-size:15px}
+.sidenav .cnt{margin-left:auto;background:#E96954;color:#fff;font-size:10px;padding:2px 7px;border-radius:9px}
+.sidefoot{padding:14px 18px;border-top:1px solid #433C33;font-size:11px;opacity:.6;display:flex;align-items:center;gap:9px}
+.sidefoot .av{width:28px;height:28px;border-radius:50%;background:#6C6152;display:grid;place-items:center;color:#fff;font-size:12px}
+
+/* ---- 主区 ---- */
+main{flex:1;min-width:0}
+.topbar{height:62px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 26px;position:sticky;top:0;z-index:30}
+.crumb{font-size:13px;color:var(--muted)}.crumb b{color:var(--ink);font-size:15px}
+.topbar .sp{flex:1}
+.topbar .tb{border:1px solid var(--line);border-radius:9px;padding:8px 13px;font-size:12px;background:var(--bg)}
+.topbar .tb:hover{border-color:var(--ink)}
+.tb.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.content{padding:24px 26px 60px;max-width:1500px}
+.view{display:none;animation:fade .3s}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.ph{display:flex;align-items:flex-end;gap:12px;margin-bottom:20px}
+.ph h1{font-size:22px;font-weight:800}.ph p{font-size:12px;color:var(--muted);padding-bottom:3px}
+.ph .sp{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h3 .sub{font-size:11px;font-weight:400;color:var(--muted)}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.g21{grid-template-columns:1.6fr 1fr}
+.btn{background:var(--ink);color:#fff;padding:9px 15px;border-radius:9px;font-size:12px;font-weight:600;transition:.18s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn.soft{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.btn.ghost{background:var(--bg);color:var(--muted)}
+.btn.red{background:var(--red)}.btn.green{background:var(--green)}.btn.sm{padding:6px 10px;font-size:11px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.p-green{background:#E8F4E9;color:#4B8150}.p-yellow{background:#FDF2D9;color:#9A7415}.p-gray{background:#F0EEE9;color:#8B8377}.p-red{background:#FCEAE6;color:#C45540}.p-blue{background:#E8F0F9;color:#4678AC}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi .lab{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.kpi .n{font-size:30px;font-weight:800;margin:10px 0 6px;line-height:1}
+.kpi .tr{font-size:11px;color:var(--green)}
+.kpi .tr.down{color:var(--red)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;color:var(--muted);font-weight:600;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid #F1EEE8;font-size:12px;vertical-align:middle}
+tr:hover td{background:#FBF9F4}
+.timg{width:48px;height:40px;object-fit:cover;border-radius:7px;border:1px solid var(--line)}
+label.f{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+.inp,select.inp,textarea.inp{width:100%;border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:9px 11px;font-size:12px;outline:none;color:var(--ink)}
+.inp:focus{border-color:var(--yellow)}
+.frow{display:grid;gap:12px;margin-bottom:12px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 11px;font-size:11px;color:var(--muted)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:12px}
+.switch i{width:36px;height:20px;border-radius:20px;background:#DDD7CB;position:relative;transition:.2s;display:block}
+.switch i:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch.on i{background:var(--green)}.switch.on i:after{left:18px}
+.setrow{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #F1EEE8}
+.setrow:last-child{border-bottom:none}
+.setrow .txt{flex:1}.setrow .txt b{font-size:13px;display:block;margin-bottom:4px}.setrow .txt span{font-size:11px;color:var(--muted);line-height:1.6}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tabs button{padding:10px 16px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--yellow);font-weight:700}
+.drop{border:2px dashed #DDD5C6;border-radius:14px;background:#FDFCF8;padding:34px 20px;text-align:center;transition:.2s;cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--yellow);background:#FFFBEC}
+.drop .ic{font-size:38px;margin-bottom:10px}
+.drop b{font-size:15px;display:block;margin-bottom:6px}
+.drop span{font-size:11px;color:var(--muted);line-height:1.8}
+.qitem{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);margin-bottom:9px}
+.qitem .qimg{width:58px;height:46px;object-fit:cover;border-radius:7px;background:#EEE8DA}
+.qitem .qi{flex:1;min-width:0}
+.qitem .qi b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qitem .qi span{font-size:10px;color:var(--muted)}
+.prog{height:5px;background:#EFEBE2;border-radius:5px;overflow:hidden;margin-top:6px;max-width:260px}
+.prog i{display:block;height:100%;background:var(--green);border-radius:5px;transition:width .3s}
+.alert{background:#FFFBEC;border:1px solid #F2E2B4;border-radius:10px;padding:11px 14px;font-size:12px;color:#8A6D1C;line-height:1.7;display:flex;gap:9px}
+.alert.blue{background:#EDF4FC;border-color:#D6E5F5;color:#4A75A6}
+.bars{display:flex;align-items:flex-end;gap:9px;height:150px;padding-top:10px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%}
+.bars .b i{width:100%;border-radius:5px 5px 0 0;background:var(--yellow);min-height:3px;display:block}
+.bars .b.hl i{background:var(--red)}
+.bars .b span{font-size:10px;color:var(--muted)}
+.lg{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:12px;flex-wrap:wrap}
+.lg i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
+.todo{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #F1EEE8;font-size:12px}
+.todo:last-child{border:none}.todo .sp{flex:1}.todo .dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0}
+.modal{position:fixed;inset:0;background:rgba(35,30,24,.6);z-index:100;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal.on{display:flex}
+.mbox{background:var(--bg);border-radius:16px;width:min(940px,100%);max-height:92vh;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.mhead{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.mhead b{font-size:15px}.mhead .sp{flex:1}
+.mbody{padding:20px}
+.mfoot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:9px;align-items:center;background:var(--panel)}
+.mfoot .sp{flex:1}
+.editor{display:grid;grid-template-columns:1fr 250px;gap:18px}
+.canvas{background:#E8E2D4;border-radius:12px;min-height:360px;display:grid;place-items:center;overflow:hidden;position:relative}
+.canvas img{max-width:100%;max-height:360px;transition:.2s}
+.canvas .corner{position:absolute;width:14px;height:14px;border:3px solid var(--yellow);background:transparent}
+.canvas .c1{top:14px;left:14px;border-right:none;border-bottom:none}
+.canvas .c2{top:14px;right:14px;border-left:none;border-bottom:none}
+.canvas .c3{bottom:14px;left:14px;border-right:none;border-top:none}
+.canvas .c4{bottom:14px;right:14px;border-left:none;border-top:none}
+.tool{margin-bottom:16px}
+.tool .tl{font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--yellow)}
+.tbtns{display:flex;gap:6px;flex-wrap:wrap}
+.tbtns button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px;font-size:11px}
+.tbtns button:hover{border-color:var(--yellow)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:11px 20px;border-radius:11px;font-size:12px;opacity:0;pointer-events:none;transition:.3s;z-index:200}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sortlist{display:flex;flex-direction:column;gap:8px}
+.sortitem{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.sortitem img{width:44px;height:36px;object-fit:cover;border-radius:6px}
+.sortitem .sp{flex:1;font-size:12px}
+.mini{font-size:11px;color:var(--muted)}
+.hr{height:1px;background:var(--line);margin:16px 0}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:12px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g21,.editor{grid-template-columns:1fr}aside{width:190px}}
+@media(max-width:820px){
+  body{overflow-x:hidden}
+  .app{flex-direction:column}
+  aside{width:100%;height:auto;position:static;flex-direction:row;align-items:center}
+  .brand{padding:10px 14px;border-bottom:none;border-right:1px solid #433C33;flex-shrink:0}
+  .brand .mk{width:28px;height:28px;font-size:15px}
+  .brand b{font-size:13px}.brand small{display:none}
+  .sidenav{padding:8px;overflow-x:auto;overflow-y:hidden;display:flex;gap:6px;flex:1;scrollbar-width:none}
+  .sidenav::-webkit-scrollbar{display:none}
+  .sidenav .grp{display:none}
+  .sidenav button{width:auto;flex:0 0 auto;margin:0;padding:9px 11px;font-size:12px;white-space:nowrap}
+  .sidenav button .cnt{margin-left:2px}
+  .sidefoot{display:none}
+  .topbar{height:52px;padding:0 14px;gap:8px}
+  .topbar .tb{padding:7px 9px;font-size:11px}
+  .crumb b{font-size:13px}
+  .content{padding:16px 14px 50px;overflow-x:auto}
+  .ph{flex-wrap:wrap;gap:8px}
+  .ph h1{font-size:19px}
+  .ph p{width:100%;order:3;padding:0}
+  .g4,.g3,.g2,.g21{grid-template-columns:repeat(2,1fr)}
+  .kpi{padding:14px}
+  .kpi .n{font-size:23px}
+  .card{padding:14px}
+  .grid{gap:10px}
+  table{min-width:620px}
+  .setrow{flex-wrap:wrap;gap:8px}
+  .setrow .txt span{font-size:10px}
+  .mbox{max-height:94vh}
+  .mbody{padding:14px}
+  .mhead,.mfoot{padding:12px 14px}
+  .editor{grid-template-columns:1fr}
+  .canvas{min-height:240px}
+  .canvas img{max-height:240px}
+  .tabs{overflow-x:auto;scrollbar-width:none}
+  .tabs button{white-space:nowrap;padding:10px 12px}
+  .qitem{gap:9px;padding:8px}
+  .qitem .qimg{width:48px;height:40px}
+  .toast{max-width:calc(100vw - 32px);text-align:center}
+}
+@media(max-width:520px){
+  .g4,.g3,.g2,.g21{grid-template-columns:1fr}
+  .ph .sp{display:none}
+  .ph .btn{flex:1}
+  .drop{padding:24px 14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><span class="mk">🎨</span><div><b>小小画家 · 馆长台</b><small>ADMIN CONSOLE</small></div></div>
+  <div class="sidenav" id="sidenav">
+    <div class="grp">概览</div>
+    <button class="on" data-v="dash"><span class="ic">📊</span>数据看板</button>
+    <div class="grp">作品资产</div>
+    <button data-v="upload"><span class="ic">📥</span>批量上传与校正<span class="cnt" id="draftN">0</span></button>
+    <button data-v="library"><span class="ic">🖼</span>作品库</button>
+    <button data-v="dates"><span class="ic">⏱</span>创作时间补全<span class="cnt" id="dateN">12</span></button>
+    <button data-v="detail"><span class="ic">✏️</span>作品详情编辑</button>
+    <div class="grp">内容组织</div>
+    <button data-v="artist"><span class="ic">🧒</span>小画家管理</button>
+    <button data-v="album"><span class="ic">📖</span>画册 · 策展器</button>
+    <button data-v="tags"><span class="ic">🏷</span>标签字典</button>
+    <div class="grp">互动与运营</div>
+    <button data-v="audit"><span class="ic">✉️</span>互动审核<span class="cnt" id="auditN">6</span></button>
+    <button data-v="home"><span class="ic">🏠</span>首页与推荐位</button>
+    <div class="grp">系统</div>
+    <button data-v="setting"><span class="ic">⚙️</span>系统设置</button>
+    <button data-v="log"><span class="ic">📜</span>操作日志</button>
+  </div>
+  <div class="sidefoot"><span class="av">馆</span><div>馆长（管理员）<br><span style="opacity:.6">最近登录 今天 21:04</span></div></div>
+</aside>
+
+<main>
+ <div class="topbar">
+   <div class="crumb">后台管理 / <b id="crumb">数据看板</b></div><span class="sp"></span>
+   <button class="tb" onclick="toast('已生成全站数据备份包')">⬇ 导出备份</button>
+   <a class="tb" href="/" target="_blank">↗ 查看前台</a>
+   <button class="tb primary" onclick="go('upload')">＋ 上传新作品</button>
+ </div>
+ <div class="content">
+
+<!-- ========== 数据看板 ========== -->
+<div class="view on" id="v-dash">
+  <div class="ph"><h1>数据看板</h1><p>展馆运营全景 · 数据截至今天 22:30</p><span class="sp"></span><select class="inp" style="width:130px"><option>近 30 天</option><option>近 7 天</option><option>全部时间</option></select></div>
+  <div class="grid g4">
+    <div class="kpi"><div class="lab">已发布作品 <span>🖼</span></div><div class="n" id="kTotal">0</div><div class="tr">↑ 本月新增 12 张</div></div>
+    <div class="kpi"><div class="lab">近 30 天浏览 <span>👀</span></div><div class="n">3,842</div><div class="tr">↑ 18.6% 较上月</div></div>
+    <div class="kpi"><div class="lab">互动次数 <span>🌸</span></div><div class="n">1,206</div><div class="tr">↑ 小红花 782 · 贴纸 301 · 留言 123</div></div>
+    <div class="kpi"><div class="lab">待处理 <span>⏳</span></div><div class="n" style="color:var(--red)" id="kPending">0</div><div class="tr down">待整理草稿 + 待审留言</div></div>
+  </div>
+  <div class="grid g21" style="margin-top:14px">
+    <div class="card"><h3>浏览趋势 <span class="sub">近 12 个月</span><span style="flex:1"></span><span class="mini">● 浏览量　● 互动量</span></h3>
+      <div class="bars" id="trendBars"></div>
+      <div class="lg"><span><i style="background:var(--yellow)"></i>浏览</span><span><i style="background:var(--red)"></i>互动</span><span><i style="background:var(--blue)"></i>新作品上架</span></div>
+    </div>
+    <div class="card"><h3>馆长待办</h3><div id="todoList"></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>最受欢迎的作品 <span class="sub">近 30 天互动 Top 5</span></h3><table><thead><tr><th>作品</th><th>年份</th><th>小红花</th><th>贴纸</th></tr></thead><tbody id="hotBody"></tbody></table></div>
+    <div class="card"><h3>主题分布 <span class="sub">按标签统计</span></h3><div id="themeDist"></div></div>
+  </div>
+</div>
+
+<!-- ========== 批量上传与校正 ========== -->
+<div class="view" id="v-upload">
+  <div class="ph"><h1>批量上传与拍摄校正</h1><p>线下拍摄 → 数字化 → 结构化归档，一次最多 100 张</p><span class="sp"></span><button class="btn soft" onclick="toast('已保存为草稿，下次可继续整理')">💾 存草稿稍后继续</button></div>
+  <div class="grid g21">
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <h3>① 新建拍摄批次 <span class="sub">EXIF 会自动读取拍摄时间、设备与方向</span></h3>
+        <div class="frow" style="grid-template-columns:1fr 1fr 1fr">
+          <div><label class="f">批次名称</label><input class="inp" id="batchName" value="2026-12 客厅地板上的一叠画"></div>
+          <div><label class="f">拍摄日期</label><input class="inp" value="2026-12-13"></div>
+          <div><label class="f">拍摄设备</label><input class="inp" value="手机 · 自然光"></div>
+        </div>
+        <div class="alert">💡 <span><b>批次预填</b>：先给整批照片设好默认值，再逐张微调创作时间。创作时间支持「约 2021 年春」这类模糊值，也可以<b>留空稍后在「创作时间补全」工作台补录</b>——不阻塞上架。</span></div>
+        <div class="frow" style="grid-template-columns:1fr 1fr 1fr 1fr;margin-top:14px">
+          <div><label class="f">小画家</label><select class="inp"><option>小满</option><option>＋ 新建小画家</option></select></div>
+          <div><label class="f">创作时间（预填，可留空）</label><select class="inp" id="preYear"><option value="">留空 · 稍后补录</option><option value="2021 年" selected>2021 年</option><option value="2022 年">2022 年</option><option value="约 2021 年春">约 2021 年春</option></select></div>
+          <div><label class="f">时间精度</label><select class="inp"><option>约某年</option><option>某年某月</option><option>精确到日</option><option>某季节</option></select></div>
+          <div><label class="f">材质（预填）</label><select class="inp"><option>蜡笔</option><option>水彩</option><option>手指画</option><option>彩铅</option><option>不确定，稍后填</option></select></div>
+        </div>
+        <div style="display:flex;gap:9px;align-items:center;margin-top:4px"><label class="f" style="margin:0">预填标签</label><div class="chips" id="preTags"></div><button class="btn sm soft" onclick="applyPrefill()">应用到本批</button></div>
+      </div>
+      <div class="card">
+        <h3>② 拖拽上传 <span class="sub">支持多文件 / 文件夹 / 压缩包，断点续传</span></h3>
+        <div class="drop" id="drop"><div class="ic">📷</div><b>把拍好的照片拖到这里</b><span>或点击选择文件 · 单张 ≤30MB · 支持 JPG / PNG / HEIC<br>原图永久归档，校正不破坏原图</span></div>
+        <div class="hr"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><b style="font-size:13px">③ 待整理队列</b><span class="mini" id="qCount">0 张</span><span style="flex:1"></span>
+          <button class="btn sm soft" onclick="autoFix()">✨ 一键自动纠偏</button>
+          <button class="btn sm soft" onclick="toast('已做感知哈希比对：未发现重复')">🔍 去重检测</button>
+          <button class="btn sm green" onclick="batchPublish()" id="pubBtn" disabled>✓ 批量提交审核</button></div>
+        <div id="queue"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px"><h3>自动预处理管道</h3><div id="pipeline"></div></div>
+      <div class="card"><h3>拍摄校正工具 <span class="sub">点队列里的照片打开</span></h3>
+        <div style="font-size:12px;color:var(--muted);line-height:2">· 四点透视校正（把拍歪的画"拉正"）<br>· 自动识别画纸边缘并裁切<br>· 白平衡 / 亮度 / 对比度<br>· 去桌面背景（一键抠画纸）<br>· 旋转 90° / 任意角度<br>· 原图 / 校正版 / 局部特写多版本共存</div>
+        <div style="margin-top:14px"><button class="btn soft" style="width:100%" onclick="queue.length?openEditor(0):toast('先上传几张照片吧')">🖌 打开校正工作台</button></div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>本批进度</h3><div style="font-size:12px;line-height:2.1;color:var(--muted)">
+        已上传 <b style="color:var(--ink)" id="pUp">0</b> 张<br>已校正 <b style="color:var(--ink)" id="pFix">0</b> 张<br>已补元数据 <b style="color:var(--ink)" id="pMeta">0</b> 张<br>待提交审核 <b style="color:var(--red)" id="pPub">0</b> 张</div>
+        <div class="prog" style="margin-top:10px;max-width:none"><i id="pBar" style="width:0%"></i></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 创作时间补全工作台（C4 / FR-B-35 新增） ========== -->
+<div class="view" id="v-dates">
+  <div class="ph"><h1>创作时间补全</h1><p>先传图、后补时间，不阻塞上架 · 支持「约某年某季」模糊值与按拍摄批次推断</p><span class="sp"></span>
+    <button class="btn soft" onclick="inferDates()">✨ 按拍摄日期推断</button>
+    <button class="btn" onclick="applyDates()" id="applyDateBtn">✓ 应用到勾选</button></div>
+
+  <div class="grid g4" style="margin-bottom:14px">
+    <div class="kpi"><div class="lab">待补录 <span>⏳</span></div><div class="n" id="dWait" style="color:var(--red)">0</div><div class="tr">创作时间为空或仅模糊值</div></div>
+    <div class="kpi"><div class="lab">其中模糊时间 <span>🌫</span></div><div class="n" id="dVague">0</div><div class="tr">已标「约某年」，可细化到月/日</div></div>
+    <div class="kpi"><div class="lab">本次已补全 <span>✓</span></div><div class="n" id="dDone" style="color:var(--green)">0</div><div class="tr">补录后即时刷新时间轴与时光机</div></div>
+    <div class="kpi"><div class="lab">覆盖年份 <span>📅</span></div><div class="n">8</div><div class="tr">按年份归档</div></div>
+  </div>
+
+  <div class="grid g21">
+    <div class="card">
+      <h3>待补录队列 <span class="sub">按拍摄批次分组，勾选后可批量补录</span><span style="flex:1"></span><button class="btn sm soft" onclick="toggleAllDates()">全选 / 取消</button></h3>
+      <div class="alert blue" style="margin-bottom:12px">✨ <span>拍摄日期仅供参考，可按批次推断一个大概范围，再逐张微调。</span></div>
+      <div id="dateQueue"></div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>批量补录面板</h3>
+        <div class="frow" style="grid-template-columns:1fr 1fr">
+          <div><label class="f">创作年份</label><select class="inp" id="dateYear"><option>2018</option><option>2019</option><option>2020</option><option selected>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option></select></div>
+          <div><label class="f">季节 / 月份</label><select class="inp" id="dateSeason"><option value="春">春（3–5 月）</option><option value="夏">夏（6–8 月）</option><option value="秋">秋（9–11 月）</option><option value="冬">冬（12–2 月）</option><option value="不确定">不确定</option></select></div>
+        </div>
+        <div class="frow"><div><label class="f">时间精度</label><select class="inp" id="datePrec"><option>约某年</option><option selected>某季节</option><option>某年某月</option><option>精确到日</option></select></div></div>
+        <div class="frow"><div><label class="f">展示文案（自动生成，可改）</label><input class="inp" id="dateLabel" value="约 2021 年春"></div></div>
+        <label class="switch" style="margin-bottom:12px" onclick="this.classList.toggle('on')"><i></i>同时应用到同一拍摄批次的所有作品</label>
+        <button class="btn" style="width:100%" onclick="applyDates()">✓ 应用到勾选（并重算排序键）</button>
+        <div class="hr"></div>
+        <h3>补录后会发生什么</h3>
+        <div style="font-size:12px;color:var(--muted);line-height:2">
+          · 重算 <code>sort_key</code>，时间轴归入对应年份<br>
+          · 自动计算「当时约 X 岁」<br>
+          · 刷新时光机同年同题对比、年度小结<br>
+          · 清除相关缓存，前台即时可见<br>
+          · <b style="color:var(--ink)">不触碰任何图片文件</b>（无需重新生成派生图）
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>补录进度</h3><div class="prog" style="max-width:none"><i id="dBar" style="width:0%"></i></div><div class="mini" style="margin-top:9px" id="dTip">共 12 件待补录</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 作品库 ========== -->
+<div class="view" id="v-library">
+  <div class="ph"><h1>作品库</h1><p>所有作品的结构化管理</p><span class="sp"></span><button class="btn soft" onclick="toast('已导出作品元数据 CSV')">⬇ 导出 CSV</button><button class="btn" onclick="go('upload')">＋ 上传</button></div>
+  <div class="card">
+    <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+      <input class="inp" style="width:200px" placeholder="🔍 搜画名 / 标签 / 年份" id="libQ">
+      <select class="inp" style="width:110px" id="libStatus"><option>全部状态</option><option>已发布</option><option>待审核</option><option>待整理</option><option>已下架</option></select>
+      <select class="inp" style="width:110px" id="libYear"><option>全部年份</option></select>
+      <select class="inp" style="width:120px" id="libTheme"><option>全部主题</option></select>
+      <span style="flex:1"></span><span class="mini" id="selN">已选 0 项</span>
+      <button class="btn sm soft" onclick="bulkAct('批量打标签')">🏷 批量标签</button>
+      <button class="btn sm soft" onclick="bulkAct('批量加入画册')">📖 加入画册</button>
+      <button class="btn sm green" onclick="bulkAct('批量发布')">✓ 批量发布</button>
+      <button class="btn sm soft" onclick="bulkAct('批量下架')">下架</button>
+    </div>
+    <table><thead><tr><th style="width:32px"><input type="checkbox" id="allChk"></th><th style="width:60px">预览</th><th>作品名</th><th>创作时间</th><th>小画家/年龄</th><th>材质</th><th>标签</th><th>状态</th><th>互动</th><th>操作</th></tr></thead><tbody id="libBody"></tbody></table>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:14px"><span class="mini" id="libCount"></span><span style="flex:1"></span><button class="btn sm soft">‹ 上一页</button><button class="btn sm soft">下一页 ›</button></div>
+  </div>
+</div>
+
+<!-- ========== 作品详情编辑 ========== -->
+<div class="view" id="v-detail">
+  <div class="ph"><h1>作品详情编辑</h1><p>元数据 · 故事 · 展示设置</p><span class="sp"></span><button class="btn soft" onclick="toast('已打开前台预览')">👁 预览前台</button><button class="btn" onclick="toast('已保存并发布 ✓')">💾 保存并发布</button></div>
+  <div class="grid g21">
+    <div class="card">
+      <h3>基础信息</h3>
+      <div class="frow" style="grid-template-columns:1.4fr 1fr 1fr"><div><label class="f">作品名</label><input class="inp" value="六种颜色的太阳"></div><div><label class="f">小画家</label><select class="inp"><option>小满</option></select></div><div><label class="f">当时年龄（自动计算）</label><input class="inp" value="约 6 岁 3 个月" disabled></div></div>
+      <div class="frow" style="grid-template-columns:1fr 1fr 1fr 1fr"><div><label class="f">创作日期</label><input class="inp" value="2021-05-18"></div><div><label class="f">时间精度</label><select class="inp"><option>精确到日</option><option>约某年</option><option>某季节</option></select></div><div><label class="f">材质</label><select class="inp"><option>水彩</option><option>蜡笔</option><option>手指画</option></select></div><div><label class="f">画纸尺寸</label><input class="inp" value="A4"></div></div>
+      <div class="hr"></div><h3>让作品会说话</h3>
+      <div style="margin-bottom:12px"><label class="f">创作故事 · 馆长手记（富文本）</label><textarea class="inp" rows="3">那天刚下完雨，窗外有彩虹，趴在窗台看完就开始画，说太阳也该有好几种颜色。</textarea></div>
+      <div style="margin-bottom:12px"><label class="f">童言原话（独立展示样式）</label><input class="inp" value="太阳有六种颜色，因为早上和晚上不一样。"></div>
+      <div class="frow" style="grid-template-columns:1fr 1fr"><div><label class="f">口述 / 语音</label><button class="btn soft" style="width:100%" onclick="toast('已上传 0:18 的口述录音')">🎙 上传录音（已有 0:18）</button></div><div><label class="f">创作花絮图组</label><button class="btn soft" style="width:100%" onclick="toast('已添加 3 张花絮照')">🖼 添加花絮照（已有 3 张）</button></div></div>
+      <div class="hr"></div><h3>多维标签</h3><div class="chips" id="detailTags"></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:14px"><h3>展示图</h3><img id="detailImg" style="width:100%;border-radius:10px"><div class="mini" style="margin-top:9px">原图归档 + thumb 400 / view 1200 / zoom 2400 三档 WebP 已生成</div><div style="margin-top:10px;display:flex;gap:7px"><button class="btn sm soft" onclick="openEditor(0)">🖌 重新校正</button><button class="btn sm soft" onclick="toast('已添加局部特写版本')">＋ 局部特写</button></div></div>
+      <div class="card"><h3>展示设置</h3>
+        <div class="setrow"><div class="txt"><b>对外可见</b><span>下架后前台各入口立即不可见</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+        <div class="setrow"><div class="txt"><b>允许互动</b><span>小红花 / 贴纸 / 留言的单项开关</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+        <div class="setrow"><div class="txt"><b>叠加水印</b><span>展示图轻水印，原图不对外</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+        <div class="setrow"><div class="txt"><b>含人脸 · 需模糊</b><span>儿童隐私默认开启人脸检测提示</span></div><span class="switch" onclick="sw(this)"><i></i></span></div>
+        <div class="setrow"><div class="txt"><b>设为代表作</b><span>置顶于小画家主页</span></div><span class="switch" onclick="sw(this)"><i></i></span></div>
+        <div class="hr"></div><label class="f">可见范围</label><div class="alert blue" style="padding:9px 12px">🌐 <span><b>公开可见</b></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 小画家 ========== -->
+<div class="view" id="v-artist"><div class="ph"><h1>小画家档案</h1><p>档案与里程碑</p><span class="sp"></span></div>
+  <div class="grid g2"><div class="card"><h3>档案</h3>
+    <div class="frow" style="grid-template-columns:1fr 1fr"><div><label class="f">昵称</label><input class="inp" value="小满"></div><div><label class="f">出生年月（用于自动算年龄）</label><input class="inp" value="2015-02"></div></div>
+    <div style="margin-bottom:12px"><label class="f">一句话介绍</label><textarea class="inp" rows="2">从 3 岁那年第一张「看不出是什么」的涂鸦开始，画过会飞的鱼、六种颜色的太阳，还有一整个住在云上的动物园。</textarea></div>
+    <label class="f">头像（可用画作局部生成）</label><button class="btn soft" onclick="toast('已从作品局部生成头像')">🖼 从画作生成头像</button>
+    <div class="hr"></div><h3>成长里程碑</h3><div id="msList"></div><button class="btn sm soft" onclick="toast('已添加一行里程碑')">＋ 添加里程碑</button>
+  </div>
+  <div class="card"><h3>档案预览 <span class="sub">前台小画家主页</span></h3><div style="text-align:center;padding:12px"><img id="artistAvatar" style="width:110px;height:110px;border-radius:50%;object-fit:cover;border:5px solid var(--yellow);margin:auto"><h2 style="font-size:20px;margin:14px 0 6px">小满</h2><div class="mini">约 11 岁 · 从 3 岁开始画画 · 8 年</div></div><div class="hr"></div><div class="grid g3" style="text-align:center"><div><b style="font-size:20px;color:var(--red)" id="aTotal">0</b><div class="mini">幅作品</div></div><div><b style="font-size:20px;color:var(--red)">8</b><div class="mini">年坚持</div></div><div><b style="font-size:20px;color:var(--red)">2.4k</b><div class="mini">朵小红花</div></div></div></div></div>
+</div>
+
+<!-- ========== 策展器 ========== -->
+<div class="view" id="v-album"><div class="ph"><h1>画册 · 策展器</h1><p>把已有作品重新编组，让静态素材反复产生新内容</p><span class="sp"></span><button class="btn" onclick="toast('已新建空白画册，可从作品库勾选加入')">＋ 新建画册</button></div>
+  <div class="grid g2">
+    <div class="card"><h3>画册列表</h3><div id="albumCards"></div></div>
+    <div class="card"><h3>《我给世界上色》· 页面排序 <span class="sub">拖拽/上下移动，可逐页配文</span></h3>
+      <div class="frow" style="grid-template-columns:1fr 1fr"><div><label class="f">副标题</label><input class="inp" value="色彩特展 · 2021–2023"></div><div><label class="f">展期</label><input class="inp" value="2026-12-01 ~ 2027-01-31"></div></div>
+      <div style="margin-bottom:12px"><label class="f">策展前言</label><textarea class="inp" rows="2">有一段时期特别迷恋饱和度，恨不得一张纸上出现所有颜色。这个特展专门收集了那些「颜色比形状先说话」的画。</textarea></div>
+      <div class="hr"></div><div class="sortlist" id="sortList"></div>
+      <div style="display:flex;gap:8px;margin-top:14px"><button class="btn soft" onclick="toast('已从作品库打开选择器')">＋ 从作品库添加</button><button class="btn" onclick="toast('已发布画册，首页获得入口 ✓')">✓ 发布画册</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 标签字典 ========== -->
+<div class="view" id="v-tags"><div class="ph"><h1>标签字典</h1><p>多维标签支撑筛选、色卡找画与成长可视化</p><span class="sp"></span><button class="btn" onclick="toast('已新增标签')">＋ 新增标签</button></div>
+  <div class="grid g2" id="tagGroups"></div>
+  <div class="card" style="margin-top:14px"><h3>智能标签建议 <span class="sub">基于主色调与已有标签，一键采纳</span></h3><div class="alert blue">✨ <span>检测到 12 张「红橙调 + 房子与家」的作品，建议统一补上<b>「暖色调」</b>标签，便于色卡找画。</span></div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" onclick="toast('已为 12 张作品采纳建议 ✓')">一键采纳</button><button class="btn sm soft" onclick="toast('已忽略该建议')">忽略</button></div></div>
+</div>
+
+<!-- ========== 互动审核 ========== -->
+<div class="view" id="v-audit"><div class="ph"><h1>互动审核</h1><p>儿童相关 UGC 一律先审后发，宁可延迟展示，不可失控展示</p><span class="sp"></span><button class="btn soft" onclick="toast('已打开敏感词库（现有 86 条）')">🛡 敏感词库</button></div>
+  <div class="tabs" id="auditTabs"><button class="on" data-t="pending">待审核 <span class="pill p-red" id="tabPending">6</span></button><button data-t="approved">已通过</button><button data-t="rejected">已拒绝</button></div>
+  <div class="card"><div style="display:flex;gap:8px;margin-bottom:14px"><span style="flex:1"></span><button class="btn sm green" onclick="bulkAudit(true)">✓ 批量通过</button><button class="btn sm soft" onclick="bulkAudit(false)">✕ 批量拒绝</button></div><div id="auditList"></div></div>
+</div>
+
+<!-- ========== 首页配置 ========== -->
+<div class="view" id="v-home"><div class="ph"><h1>首页与推荐位</h1><p>门厅展示什么，由馆长说了算</p><span class="sp"></span><button class="btn" onclick="toast('首页配置已保存 ✓')">💾 保存配置</button></div>
+  <div class="grid g2"><div class="card"><h3>今日一画 / 每周一画</h3><div style="display:flex;gap:14px;align-items:center"><img id="todayImg" style="width:140px;border-radius:10px"><div><b style="font-size:14px">六种颜色的太阳</b><div class="mini" style="margin:6px 0 10px">2021 年 · 水彩 · 当前主推</div><button class="btn sm soft" onclick="toast('已打开作品选择器')">更换作品</button></div></div><div class="hr"></div><div class="frow" style="grid-template-columns:1fr"><div><label class="f">策展语（首屏展示）</label><input class="inp" value="「太阳有六种颜色，因为早上和晚上不一样。」"></div></div><div class="setrow"><div class="txt"><b>每周一画自动轮换</b><span>按预设队列每周换一张</span></div><span class="switch" onclick="sw(this)"><i></i></span></div></div>
+  <div class="card"><h3>模块开关与条数</h3>
+    <div class="setrow"><div class="txt"><b>最新上架</b><span>展示最近上传的 6 件</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>人气榜</b><span>近 30 天互动 Top 6</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>数字概览动效</b><span>作品数 / 年数 / 小红花 / 贴纸</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>本期特展入口</b><span>首页首屏第三个入口</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="hr"></div><label class="f">展馆 Banner 文案</label><input class="inp" value="每一张随手拍下的画，都值得被郑重地看见。"></div></div>
+</div>
+
+<!-- ========== 系统设置 ========== -->
+<div class="view" id="v-setting"><div class="ph"><h1>系统设置</h1><p>隐私与合规是儿童内容产品的不可妥协项</p></div>
+  <div class="grid g2"><div class="card"><h3>🛡 隐私与合规</h3>
+    <div class="setrow"><div class="txt"><b>全站可见范围</b><span>对外展示方式</span></div><span class="pill p-green">🌐 公开可见</span></div>
+    <div class="setrow"><div class="txt"><b>互动总开关</b><span>一键关闭全站所有互动入口</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>评论先审后发</b><span>不可关闭的合规底线</span></div><span class="switch on" style="opacity:.55"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>人脸模糊策略</b><span>含正脸的作品自动提示并模糊</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>IP 限流与黑名单</b><span>同 IP 频率限制 + 异常触发验证码</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>数据采集</b><span>仅统计浏览与互动，不采集儿童真实身份</span></div><span class="pill p-green">合规</span></div>
+  </div>
+  <div class="card"><h3>🖼 存储与图片策略</h3>
+    <div class="setrow"><div class="txt"><b>展示图水印</b><span>轻水印，原图隔离存储不对外</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>CDN 加速</b><span>三档 WebP + LQIP 模糊占位</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="setrow"><div class="txt"><b>原图冷存储</b><span>归档原图不参与日常分发</span></div><span class="switch on" onclick="sw(this)"><i></i></span></div>
+    <div class="hr"></div><div class="frow" style="grid-template-columns:1fr 1fr"><div><label class="f">WebP 压缩质量</label><input class="inp" value="82"></div><div><label class="f">容量告警阈值</label><input class="inp" value="80%"></div></div>
+    <div class="alert">💾 <span>当前已用 2.4 GB / 20 GB。每日自动备份元数据与原图，支持一键导出全站数据。</span></div></div></div>
+  <div class="card" style="margin-top:14px"><h3>👤 账号与权限（RBAC）</h3><table><thead><tr><th>账号</th><th>角色</th><th>可操作</th><th>状态</th><th>最近登录</th></tr></thead><tbody>
+    <tr><td>馆长</td><td><span class="pill p-yellow">管理员</span></td><td>全部模块</td><td><span class="pill p-green">正常</span></td><td>今天 21:04</td></tr>
+    <tr><td>妈妈</td><td><span class="pill p-blue">内容提供者</span></td><td>上传 / 编辑自己提交的作品</td><td><span class="pill p-green">正常</span></td><td>昨天 19:22</td></tr>
+    <tr><td>审核助手</td><td><span class="pill p-gray">审核员</span></td><td>互动审核、敏感词</td><td><span class="pill p-green">正常</span></td><td>3 天前</td></tr>
+  </tbody></table></div>
+</div>
+
+<!-- ========== 操作日志 ========== -->
+<div class="view" id="v-log"><div class="ph"><h1>操作日志</h1><p>所有增删改与审核动作可追溯</p><span class="sp"></span><button class="btn soft" onclick="toast('已导出日志')">⬇ 导出</button></div>
+  <div class="card"><table><thead><tr><th>时间</th><th>操作人</th><th>动作</th><th>对象</th><th>结果</th></tr></thead><tbody id="logBody"></tbody></table></div>
+</div>
+
+ </div>
+</main>
+</div>
+
+<!-- ===== 校正工作台弹窗 ===== -->
+<div class="modal" id="editor"><div class="mbox">
+  <div class="mhead"><b>🖌 拍摄校正工作台</b><span class="pill p-yellow">原图非破坏性保留</span><span class="sp"></span><button onclick="closeEditor()">✕</button></div>
+  <div class="mbody"><div class="editor">
+    <div>
+      <div class="alert blue" style="margin-bottom:14px">✨ <span><b>自动检测建议</b>：识别到画纸边缘，倾斜约 -3.2°，建议裁剪掉桌面背景；白平衡偏暖，建议冷调 +8。<button class="btn sm" style="margin-left:8px" onclick="applySuggest()">一键采纳</button></span></div>
+      <div class="canvas" id="canvas"><img id="edImg"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span></div>
+      <div class="mini" style="margin-top:9px">四角标记 = 识别到的画纸边界；可拖动四角重新框选</div>
+    </div>
+    <div>
+      <div class="tool"><div class="tl"><span>旋转 / 拉正</span><span id="vRot">0°</span></div><input type="range" min="-15" max="15" value="0" id="rRot" oninput="edRender()"><div class="tbtns" style="margin-top:8px"><button onclick="setRot(-90)">↺ 90°</button><button onclick="setRot(90)">↻ 90°</button><button onclick="setRot(-3.2)">✨ 自动纠偏</button></div></div>
+      <div class="tool"><div class="tl"><span>透视校正</span><span id="vSkew">0</span></div><input type="range" min="-12" max="12" value="0" id="rSkew" oninput="edRender()"></div>
+      <div class="tool"><div class="tl"><span>裁剪画纸</span><span id="vCrop">0%</span></div><input type="range" min="0" max="20" value="0" id="rCrop" oninput="edRender()"></div>
+      <div class="tool"><div class="tl"><span>亮度</span><span id="vBri">100%</span></div><input type="range" min="70" max="140" value="100" id="rBri" oninput="edRender()"></div>
+      <div class="tool"><div class="tl"><span>对比 / 饱和</span><span id="vCon">100% / 100%</span></div><input type="range" min="70" max="150" value="100" id="rCon" oninput="edRender()"><input type="range" min="60" max="160" value="100" id="rSat" oninput="edRender()" style="margin-top:6px"></div>
+      <div class="tool"><div class="tl"><span>白平衡（冷暖）</span><span>建议 +8</span></div><input type="range" min="-20" max="20" value="0" id="rWb" oninput="edRender()"></div>
+      <div class="tbtns"><button onclick="toast('已一键抠掉桌面背景 ✓')">✂ 去桌面背景</button><button onclick="resetEd()">↺ 重置</button></div>
+    </div>
+  </div></div>
+  <div class="mfoot"><span class="mini" id="edName"></span><span class="sp"></span><button class="btn soft" onclick="closeEditor()">取消</button><button class="btn" onclick="saveEd()">✓ 保存校正版</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 童趣画作生成（与前台同源，供后台缩略图使用） ===== */
+function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const PAL={warm:{paper:'#FFF6E2',sky:'#BFE3F2',c:['#F2705B','#F5C443','#7DBE7A','#6CA6DC','#A98BD1','#3B3229']},cool:{paper:'#F3F8FF',sky:'#D8ECFA',c:['#4E8FD6','#67C3B5','#F5C443','#F0809B','#8A7BD1','#3B3229']},candy:{paper:'#FFF3F6',sky:'#FCE3EC',c:['#F0809B','#F5C443','#A98BD1','#7DBE7A','#6CA6DC','#3B3229']},earth:{paper:'#F7F1E1',sky:'#E7EDD6',c:['#C98A4B','#8FA86A','#E2B356','#A76C5B','#6E8FA0','#3B3229']}};
+function artSVG(k,pal,seed){const r=rng(seed),P=PAL[pal],c=P.c;let g='';const sky=`<rect width='400' height='300' fill='${P.sky}'/>`,ground=`<path d='M0 225 Q100 218 200 226 T400 224 L400 300 L0 300Z' fill='${c[2]}'/>`;
+const sun=(x,y,col)=>`<circle cx='${x}' cy='${y}' r='25' fill='${col}'/>`+Array.from({length:10},(_,i)=>{const a=i*Math.PI/5;return `<line x1='${x+Math.cos(a)*31}' y1='${y+Math.sin(a)*31}' x2='${x+Math.cos(a)*42}' y2='${y+Math.sin(a)*42}' stroke='${col}' stroke-width='4' stroke-linecap='round'/>`}).join('');
+const cloud=(x,y)=>`<g transform='translate(${x} ${y})'><ellipse rx='25' ry='14' fill='#fff' opacity='.9'/><ellipse cx='-18' cy='5' rx='16' ry='10' fill='#fff' opacity='.9'/><ellipse cx='18' cy='4' rx='18' ry='11' fill='#fff' opacity='.9'/></g>`;
+const flower=(x,y,col)=>`<g transform='translate(${x} ${y})'><line y2='22' stroke='${c[2]}' stroke-width='3'/>${Array.from({length:6},(_,i)=>{const a=i*Math.PI/3;return `<circle cx='${Math.cos(a)*8}' cy='${Math.sin(a)*8}' r='6' fill='${col}'/>`}).join('')}<circle r='5' fill='${c[1]}'/></g>`;
+if(k==='house')g=sky+cloud(70,55)+sun(325,62,c[1])+ground+`<g transform='translate(190 170)'><path d='M-48 0 L0 -42 L48 0Z' fill='${c[0]}' stroke='${c[5]}' stroke-width='3'/><rect x='-40' width='80' height='60' fill='${c[1]}' stroke='${c[5]}' stroke-width='3'/><rect x='-11' y='28' width='22' height='32' fill='${c[3]}'/><rect x='22' y='12' width='17' height='17' fill='${c[3]}'/><rect x='-31' y='12' width='17' height='17' fill='${c[3]}'/></g>`+flower(55,235,c[0])+flower(345,248,c[4]);
+else if(k==='fish')g=`<rect width='400' height='300' fill='${P.sky}'/>`+`<g transform='translate(190 140) scale(1.15)'><ellipse rx='48' ry='28' fill='${c[0]}' stroke='${c[5]}' stroke-width='3'/><path d='M44 0 L78 -25 L78 25Z' fill='${c[1]}' stroke='${c[5]}' stroke-width='3'/><circle cx='-22' cy='-7' r='5' fill='${c[5]}'/><path d='M-5 -20 Q0 0 -5 20' stroke='${c[1]}' stroke-width='5' fill='none'/></g>`+Array.from({length:6},(_,i)=>`<circle cx='${40+r()*330}' cy='${30+r()*240}' r='${3+r()*6}' fill='none' stroke='#fff' stroke-width='2' opacity='.7'/>`).join('')+Array.from({length:5},(_,i)=>`<path d='M${i*90+15} 300 Q${i*90+5} 250 ${i*90+30} 225' stroke='${c[2]}' stroke-width='5' fill='none'/>`).join('');
+else if(k==='rainbow')g=sky+[0,1,2,3,4,5].map(i=>`<path d='M${40+i*13} 230 A${160-i*13} ${160-i*13} 0 0 1 ${360-i*13} 230' stroke='${c[i]}' stroke-width='13' fill='none'/>`).join('')+cloud(50,225)+cloud(350,225)+sun(330,60,c[1])+ground;
+else if(k==='tree')g=sky+sun(330,60,c[1])+ground+`<path d='M188 230 L188 130 L212 130 L212 230Z' fill='#A9764B' stroke='${c[5]}' stroke-width='3'/>`+[[170,105,45,c[2]],[230,110,40,c[2]],[200,75,50,c[0]],[145,135,30,c[1]],[255,140,30,c[1]]].map(a=>`<circle cx='${a[0]}' cy='${a[1]}' r='${a[2]}' fill='${a[3]}' stroke='${c[5]}' stroke-width='3'/>`).join('')+flower(60,240,c[4]);
+else if(k==='rocket')g=`<rect width='400' height='300' fill='#2F3A66'/>`+Array.from({length:24},()=>`<circle cx='${r()*400}' cy='${r()*300}' r='${1+r()*2}' fill='#FFF3C4'/>`).join('')+`<circle cx='330' cy='60' r='28' fill='#F7E7A6'/>`+`<g transform='translate(190 160) rotate(18)'><path d='M0 -75 Q32 -30 28 35 L-28 35 Q-32 -30 0 -75Z' fill='${c[0]}' stroke='#fff' stroke-width='3'/><circle cy='-15' r='14' fill='${P.sky}' stroke='#fff' stroke-width='3'/><path d='M-28 20 L-52 55 L-28 42Z M28 20 L52 55 L28 42Z' fill='${c[4]}'/><path d='M-14 38 Q0 78 14 38Z' fill='${c[1]}'/></g>`;
+else if(k==='dino')g=sky+sun(65,60,c[1])+ground+`<g stroke='${c[5]}' stroke-width='3'><path d='M120 215 Q105 160 145 140 Q165 95 205 100 Q245 100 250 135 Q235 150 210 150 Q225 185 215 215Z' fill='${c[2]}'/><circle cx='222' cy='118' r='4'/></g>`+`<path d='M300 225 L340 160 L380 225Z' fill='${c[4]}' opacity='.7'/>`+flower(55,240,c[0]);
+else if(k==='flower')g=`<rect width='400' height='300' fill='${P.paper}'/>`+`<path d='M165 200 L235 200 L222 285 L178 285Z' fill='${c[3]}' stroke='${c[5]}' stroke-width='3'/>`+Array.from({length:6},(_,i)=>{const x=115+i*34,y=95+Math.sin(i*1.3)*45;return `<line x1='${x}' y1='${y}' x2='200' y2='205' stroke='${c[2]}' stroke-width='3'/>`+Array.from({length:6},(_,k)=>{const a=k*Math.PI/3;return `<circle cx='${x+Math.cos(a)*11}' cy='${y+Math.sin(a)*11}' r='9' fill='${c[i%5]}'/>`}).join('')+`<circle cx='${x}' cy='${y}' r='6' fill='${c[1]}'/>`}).join('');
+else g=sky+cloud(80,60)+sun(330,60,c[1])+ground+`<path d='M0 170 Q150 150 400 165' stroke='#A9764B' stroke-width='9' fill='none'/>`+[[140,130,c[0]],[240,120,c[4]],[310,145,c[1]]].map(b=>`<g><ellipse cx='${b[0]}' cy='${b[1]}' rx='26' ry='19' fill='${b[2]}' stroke='${c[5]}' stroke-width='3'/><circle cx='${b[0]+16}' cy='${b[1]-9}' r='12' fill='${b[2]}' stroke='${c[5]}' stroke-width='3'/></g>`).join('')+flower(60,240,c[4]);
+return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><defs><filter id='w'><feTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' seed='${seed%97}' result='n'/><feDisplacementMap in='SourceGraphic' in2='n' scale='3'/></filter><filter id='g'><feTurbulence baseFrequency='0.9' numOctaves='3'/><feColorMatrix type='saturate' values='0'/></filter></defs><rect width='400' height='300' fill='${P.paper}'/><g filter='url(#w)' stroke-linecap='round'>${g}</g><rect width='400' height='300' filter='url(#g)' opacity='.05' style='mix-blend-mode:multiply'/></svg>`}
+function uri(k,p,s){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSVG(k,p,s))}
+
+/* ===== 数据 ===== */
+const KINDS=['house','fish','dino','rocket','tree','rainbow','flower','bird'];
+const THEMES=['房子与家','海底世界','恐龙','太空','大树与鸟','彩虹','花与花瓶','小猫'];
+const MEDIUMS=['蜡笔','水彩','手指画','彩铅','马克笔','水粉','拼贴'];
+const TITLES=['会飞的房子','六种颜色的太阳','住在云上的动物园','我的家','海底运动会','不吃肉的恐龙','去太空买冰淇淋','大树上的秘密基地','送给妈妈的花瓶','雨后的彩虹','打瞌睡的猫','蓝色的鱼群'];
+const TAGS={主题:['房子与家','海底世界','恐龙','太空','大树与鸟','一家人','小猫','彩虹','花与花瓶','小汽车'],材质:MEDIUMS,场景:['幼儿园','家里','户外写生','比赛','随手涂鸦'],情绪:['开心','安静','天马行空','认真','调皮'],色彩:['红橙调','明黄调','草绿调','天蓝调','紫粉调']};
+let ARTS=[],id=1;
+(function(){const r=rng(777);for(let y=2018;y<=2026;y++){const n=4+Math.floor(r()*5);for(let i=0;i<n;i++){const ki=Math.floor(r()*KINDS.length),pal=['warm','cool','candy','earth'][Math.floor(r()*4)];const a={id:id++,title:TITLES[Math.floor(r()*TITLES.length)],year:y,month:1+Math.floor(r()*12),kind:KINDS[ki],pal,theme:THEMES[ki],medium:MEDIUMS[Math.floor(r()*7)],likes:3+Math.floor(r()*95),stickers:Math.floor(r()*40),status:r()>.12?'已发布':(r()>.5?'待审核':'待整理'),seed:id*53};a.uri=uri(a.kind,a.pal,a.seed);ARTS.push(a)}}})();
+const byId=i=>ARTS.find(a=>a.id===i),el=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=el('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2300)}
+function sw(e){e.classList.toggle('on')}
+const NAMES={dash:'数据看板',upload:'批量上传与校正',library:'作品库',dates:'创作时间补全',detail:'作品详情编辑',artist:'小画家管理',album:'画册 · 策展器',tags:'标签字典',audit:'互动审核',home:'首页与推荐位',setting:'系统设置',log:'操作日志'};
+function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#sidenav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));el('#crumb').textContent=NAMES[v];window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('#sidenav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+let queue=[],qid=0;
+
+/* ===== 看板 ===== */
+(function dash(){
+  const pub=ARTS.filter(a=>a.status==='已发布').length;
+  el('#kTotal').textContent=pub;el('#kPending').textContent=queue.length+6;el('#aTotal').textContent=ARTS.length;
+  el('#trendBars').innerHTML=Array.from({length:12},(_,i)=>{const h=25+Math.abs(Math.sin(i*1.3))*65+rng(i*9)()*10;const h2=10+Math.abs(Math.cos(i*.9))*38;return `<div class="b ${i===10?'hl':''}"><i style="height:${h}%;background:${i===10?'var(--red)':'var(--yellow)'}"></i><i style="height:${h2}%;background:var(--blue);opacity:.35;margin-top:-${h2/3}px"></i><span>${i+1}月</span></div>`}).join('');
+  el('#todoList').innerHTML=[['6 条留言等待审核','去审核','audit'],['8 张照片还在「待整理」草稿池','继续整理','upload'],['12 件作品待补录创作时间','去补全','dates'],['《年度汇报展》展期还剩 18 天','查看画册','album'],['本月备份尚未导出','立即导出','dash']].map(t=>`<div class="todo"><span class="dot"></span><span>${t[0]}</span><span class="sp"></span><button class="btn sm soft" onclick="go('${t[2]}')">${t[1]}</button></div>`).join('');
+  el('#hotBody').innerHTML=[...ARTS].sort((a,b)=>b.likes-a.likes).slice(0,5).map(a=>`<tr><td><div style="display:flex;gap:9px;align-items:center"><img class="timg" src="${a.uri}">${esc(a.title)}</div></td><td>${a.year}</td><td><b style="color:var(--red)">🌸 ${a.likes}</b></td><td>${a.stickers}</td></tr>`).join('');
+  const cnt={};ARTS.forEach(a=>cnt[a.theme]=(cnt[a.theme]||0)+1);const max=Math.max(...Object.values(cnt));
+  el('#themeDist').innerHTML=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="width:78px;font-size:11px;color:var(--muted)">${k}</span><div style="flex:1;height:9px;background:#F1EEE8;border-radius:9px;overflow:hidden"><i style="display:block;height:100%;width:${v/max*100}%;background:var(--yellow);border-radius:9px"></i></div><span style="width:22px;text-align:right;font-size:11px">${v}</span></div>`).join('');
+})();
+
+/* ===== 上传队列 ===== */
+const PIPE=['EXIF 拍摄信息读取','自动纠偏建议','画纸边缘识别','三档 WebP + LQIP 生成','主色调提取','感知哈希去重'];
+function renderPipe(done=0){el('#pipeline').innerHTML=PIPE.map((p,i)=>`<div style="display:flex;align-items:center;gap:9px;padding:8px 0;font-size:12px;border-bottom:1px solid #F1EEE8"><span style="color:${i<=done?'var(--green)':'#CFC8BB'}">${i<=done?'✓':'○'}</span><span style="flex:1;${i<=done?'':'color:var(--muted)'}">${p}</span>${i===done?'<span class="pill p-yellow">进行中</span>':''}</div>`).join('')}
+renderPipe(-1);
+el('#preTags').innerHTML=['蜡笔','2021 年','幼儿园','随手涂鸦'].map((t,i)=>`<button class="chip ${i<2?'on':''}" onclick="this.classList.toggle('on')">${t}</button>`).join('');
+function addFiles(n){for(let i=0;i<n;i++){const k=KINDS[(qid*3+i)%KINDS.length],pal=['warm','cool','candy','earth'][(qid+i)%4];const q={id:++qid,name:`IMG_${2400+qid}.JPG`,uri:uri(k,pal,900+qid*17),progress:0,fixed:false,meta:false,status:'uploading'};queue.push(q)}
+  renderQueue();renderPipe(0);
+  // 模拟上传进度 + 异步管道
+  queue.filter(q=>q.status==='uploading').forEach((q,ix)=>{let p=0;const t=setInterval(()=>{p+=12+Math.random()*22;if(p>=100){p=100;clearInterval(t);q.status='done';renderPipe(2+Math.min(4,ix))}q.progress=p;renderQueue()},120+ix*10)});
+  toast(`已加入 ${n} 张照片，自动预处理中…`);
+}
+el('#drop').onclick=()=>addFiles(8);
+['dragover','dragenter'].forEach(e=>el('#drop').addEventListener(e,ev=>{ev.preventDefault();el('#drop').classList.add('over')}));
+['dragleave','drop'].forEach(e=>el('#drop').addEventListener(e,ev=>{ev.preventDefault();el('#drop').classList.remove('over');if(e==='drop')addFiles(8)}));
+function renderQueue(){
+  el('#qCount').textContent=queue.length+' 张';
+  el('#draftN').textContent=queue.filter(q=>q.status==='done'&&!q.meta).length;
+  el('#queue').innerHTML=queue.length?queue.map(q=>`<div class="qitem">
+    <img class="qimg" src="${q.uri}" onclick="openEditor(${queue.indexOf(q)})">
+    <div class="qi"><b>${q.name}</b><span>${q.status==='uploading'?'上传中…':(q.fixed?'✓ 已校正':'待校正')} · ${q.meta?'✓ 已补元数据':'待补元数据'} · 创作时间 ${el('#preYear').value||'未填'}</span>
+      ${q.status==='uploading'?`<div class="prog"><i style="width:${q.progress}%;background:var(--yellow)"></i></div>`:''}</div>
+    <button class="btn sm soft" onclick="openEditor(${queue.indexOf(q)})">🖌 校正</button>
+    <button class="btn sm soft" onclick="markMeta(${queue.indexOf(q)})">📝 补信息</button>
+    ${q.fixed&&q.meta?'<span class="pill p-green">就绪</span>':''}</div>`).join(''):'<div class="empty">还没有照片，点上方区域拍好的照片上传 📷</div>';
+  const done=queue.filter(q=>q.status==='done').length,fixed=queue.filter(q=>q.fixed).length,meta=queue.filter(q=>q.meta).length,ready=queue.filter(q=>q.fixed&&q.meta).length;
+  el('#pUp').textContent=done;el('#pFix').textContent=fixed;el('#pMeta').textContent=meta;el('#pPub').textContent=ready;
+  el('#pBar').style.width=(queue.length?ready/queue.length*100:0)+'%';
+  el('#pubBtn').disabled=ready===0;
+  el('#kPending').textContent=queue.filter(q=>!q.meta).length+6;
+}
+function markMeta(i){queue[i].meta=true;renderQueue();toast('已应用批次预填：小满 / 2021 年 / 蜡笔 / 4 个标签 ✓')}
+function applyPrefill(){queue.forEach(q=>{if(q.status==='done')q.meta=true});renderQueue();renderPipe(5);toast(`批次预填已应用到 ${queue.filter(q=>q.status==='done').length} 张照片 ✓`)}
+function autoFix(){queue.forEach(q=>{if(q.status==='done'){q.fixed=true;q.status='done'}});renderPipe(5);renderQueue();toast('✨ 已自动纠偏、裁出画纸并生成三档图片，可逐张人工复核')}
+function batchPublish(){const n=queue.filter(q=>q.fixed&&q.meta).length;queue=queue.filter(q=>!(q.fixed&&q.meta));renderQueue();toast(`${n} 张作品已提交审核，通过后自动进入时间轴 / 画廊 / 搜索索引 ✓`)}
+
+/* ===== 校正工作台 ===== */
+let edIdx=0;
+function openEditor(i){if(!queue.length){toast('先上传几张照片吧');return}edIdx=i;el('#editor').classList.add('on');el('#edImg').src=queue[i].uri;el('#edName').textContent=queue[i].name+' · 原图归档保留';resetEd()}
+function closeEditor(){el('#editor').classList.remove('on')}
+function resetEd(){['rRot','rSkew','rCrop','rWb'].forEach(x=>el('#'+x).value=0);['rBri','rCon','rSat'].forEach(x=>el('#'+x).value=100);edRender()}
+function setRot(v){let r=+el('#rRot').value+v;r=Math.max(-15,Math.min(15,r));el('#rRot').value=r;edRender()}
+function applySuggest(){el('#rRot').value=-3.2;el('#rCrop').value=8;el('#rWb').value=8;el('#rSkew').value=-2;edRender();toast('已采纳自动检测建议 ✓')}
+function edRender(){
+  const v=x=>+el('#r'+x).value,rot=v('Rot'),skew=v('Skew'),crop=v('Crop'),bri=v('Bri'),con=v('Con'),sat=v('Sat'),wb=v('Wb');
+  const i=el('#edImg');i.style.transform=`rotate(${rot}deg) skewX(${skew}deg) scale(${1+crop/100})`;
+  i.style.filter=`brightness(${bri}%) contrast(${con}%) saturate(${sat}%) hue-rotate(${-wb}deg)`;
+  el('#vRot').textContent=rot+'°';el('#vSkew').textContent=skew;el('#vCrop').textContent=crop+'%';el('#vBri').textContent=bri+'%';el('#vCon').textContent=con+'% / '+sat+'%';
+}
+function saveEd(){queue[edIdx].fixed=true;renderQueue();closeEditor();toast('校正版已保存，原图仍归档保留 ✓')}
+el('#editor').onclick=e=>{if(e.target.id==='editor')closeEditor()};
+
+/* ===== 作品库 ===== */
+(function lib(){
+  const ys=[...new Set(ARTS.map(a=>a.year))].sort();
+  el('#libYear').innerHTML='<option>全部年份</option>'+ys.map(y=>`<option>${y}</option>`).join('');
+  el('#libTheme').innerHTML='<option>全部主题</option>'+THEMES.map(t=>`<option>${t}</option>`).join('');
+  const draw=()=>{
+    const q=el('#libQ').value.trim(),st=el('#libStatus').value,y=el('#libYear').value,t=el('#libTheme').value;
+    const l=ARTS.filter(a=>(!q||(a.title+a.theme+a.medium+a.year).includes(q))&&(st==='全部状态'||a.status===st)&&(y==='全部年份'||a.year==y)&&(t==='全部主题'||a.theme===t)).slice(0,22);
+    el('#libBody').innerHTML=l.map(a=>`<tr><td><input type="checkbox" class="rchk" data-id="${a.id}"></td><td><img class="timg" src="${a.uri}"></td><td><b>${esc(a.title)}</b></td><td>${a.year}.${String(a.month).padStart(2,'0')}<div class="mini">精确到月</div></td><td>小满 · 约 ${a.year-2015} 岁</td><td>${a.medium}</td><td><span class="pill p-gray">${a.theme}</span></td><td><span class="pill ${a.status==='已发布'?'p-green':a.status==='待审核'?'p-yellow':'p-gray'}">${a.status}</span></td><td>🌸${a.likes}</td><td><button class="btn sm soft" onclick="go('detail')">编辑</button></td></tr>`).join('');
+    el('#libCount').textContent=`共 ${l.length} 条`;updSel();
+  };
+  ['libQ','libStatus','libYear','libTheme'].forEach(id=>el('#'+id).addEventListener('input',draw));
+  el('#allChk').onchange=e=>{document.querySelectorAll('.rchk').forEach(c=>c.checked=e.target.checked);updSel()};
+  document.addEventListener('change',e=>{if(e.target.classList.contains('rchk'))updSel()});
+  draw();window.libDraw=draw;
+})();
+function updSel(){el('#selN').textContent='已选 '+document.querySelectorAll('.rchk:checked').length+' 项'}
+function bulkAct(t){const n=document.querySelectorAll('.rchk:checked').length;if(!n){toast('先勾选几件作品');return}toast(`${t}：已处理 ${n} 件作品 ✓`);if(t==='批量发布'){document.querySelectorAll('.rchk:checked').forEach(c=>{byId(+c.dataset.id).status='已发布'});window.libDraw()}}
+
+/* ===== 详情 / 小画家 / 策展 / 标签 ===== */
+el('#detailImg').src=uri('rainbow','candy',312);
+el('#detailTags').innerHTML=['主题：彩虹','材质：水彩','场景：家里','情绪：天马行空','色彩：明黄调','＋ 添加'].map((t,i)=>`<button class="chip ${i<5?'on':''}" onclick="this.classList.toggle('on')">${t}</button>`).join('');
+el('#artistAvatar').src=uri('flower','candy',808);
+el('#msList').innerHTML=[['2018','3 岁 · 人生第一张「看不出是什么」的涂鸦'],['2020','第一次画出一个完整的人'],['2021','幼儿园画画比赛 · 小小色彩奖'],['2023','第一次主动说「我要画明天的天气」'],['2025','办了第一场年度汇报展']].map(m=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #F1EEE8;font-size:12px"><span class="pill p-yellow">${m[0]}</span><span style="flex:1">${m[1]}</span><button class="btn sm soft">编辑</button></div>`).join('');
+const ALBUMS=[['第一年：看不出是什么的画','3–4 岁 · 涂鸦期',8,'已发布'],['我给世界上色','色彩特展 · 2021–2023',10,'策展中'],['动物园住在我家','主题画册 · 动物与想象',9,'已发布'],['年度汇报展 · 2025','限时特展 · 已归档',12,'已归档']];
+el('#albumCards').innerHTML=ALBUMS.map((a,i)=>`<div style="display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #F1EEE8"><img src="${uri(KINDS[i*2%KINDS.length],'warm',400+i*31)}" style="width:62px;height:48px;object-fit:cover;border-radius:8px"><div style="flex:1"><b style="font-size:13px">${a[0]}</b><div class="mini" style="margin-top:4px">${a[1]} · ${a[2]} 张</div></div><span class="pill ${a[3]==='已发布'?'p-green':a[3]==='策展中'?'p-yellow':'p-gray'}">${a[3]}</span><button class="btn sm soft" onclick="toast('已在右侧打开策展器')">编辑</button></div>`).join('');
+let sortItems=[0,1,2,3,4].map(i=>({t:TITLES[i],y:2021+i%3,uri:uri(KINDS[i],'candy',600+i*21)}));
+function drawSort(){el('#sortList').innerHTML=sortItems.map((s,i)=>`<div class="sortitem"><span class="mini" style="width:18px">${i+1}</span><img src="${s.uri}"><span class="sp">${s.t} <span class="mini">· ${s.y} 年</span></span><input class="inp" style="width:150px" placeholder="本页配文（选填）" value="${i===0?'前言：那一年颜色比形状先说话':''}"><button class="btn sm soft" onclick="moveSort(${i},-1)">↑</button><button class="btn sm soft" onclick="moveSort(${i},1)">↓</button><button class="btn sm soft" onclick="sortItems.splice(${i},1);drawSort()">✕</button></div>`).join('')}
+function moveSort(i,d){const j=i+d;if(j<0||j>=sortItems.length)return;[sortItems[i],sortItems[j]]=[sortItems[j],sortItems[i]];drawSort()}
+drawSort();
+el('#tagGroups').innerHTML=Object.entries(TAGS).map(([g,ts])=>`<div class="card"><h3>${g} <span class="sub">${ts.length} 个标签</span></h3><div class="chips">${ts.map((t,i)=>`<span class="chip ${i<3?'on':''}">${t} <span style="opacity:.6;margin-left:4px">${3+Math.floor(rng(t.length*i+7)()*30)}</span></span>`).join('')}</div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn sm soft" onclick="toast('已打开合并标签面板')">合并</button><button class="btn sm soft" onclick="toast('已打开改名面板')">改名</button></div></div>`).join('');
+
+/* ===== 互动审核 ===== */
+const AUDIT=[
+ {w:'外婆',r:'家人',t:'画里那朵小花我看了好久，颜色搭配真大胆！',to:'六种颜色的太阳',ip:'•••.•••.12.8',time:'10 分钟前'},
+ {w:'李老师',r:'老师',t:'看到一年比一年敢用色了，继续画呀～',to:'会飞的房子',ip:'•••.•••.33.21',time:'32 分钟前'},
+ {w:'一位路过的大朋友',r:'朋友',t:'火箭上装冰箱这个想法太妙了，哈哈。',to:'去太空买冰淇淋',ip:'•••.•••.7.90',time:'1 小时前'},
+ {w:'小姨',r:'家人',t:'把这张设成了手机壁纸，每天都很开心。',to:'雨后的彩虹',ip:'•••.•••.18.2',time:'2 小时前',voice:true},
+ {w:'朵朵',r:'朋友',t:'想看更多会飞的鱼！',to:'海底运动会',ip:'•••.•••.44.6',time:'3 小时前'},
+ {w:'王老师',r:'老师',t:'笔触越来越稳了，能感觉到那股认真劲儿。',to:'大树上的秘密基地',ip:'•••.•••.9.31',time:'昨天 21:10',name:true}
+];
+let auditTab='pending';
+el('#auditTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{el('#auditTabs').querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');auditTab=b.dataset.t;drawAudit()});
+function drawAudit(){const l=auditTab==='pending'?AUDIT:auditTab==='approved'?AUDIT.slice(0,2):[];
+  el('#auditList').innerHTML=l.length?l.map((a,i)=>`<div style="display:flex;gap:12px;padding:14px;border:1px solid var(--line);border-radius:11px;margin-bottom:10px;background:var(--bg)">
+    <input type="checkbox" class="achk"><div style="flex:1"><div style="display:flex;gap:9px;align-items:center;margin-bottom:7px"><b style="font-size:12px">${a.w}</b><span class="pill p-blue">${a.r}</span><span class="mini">${a.time} · IP ${a.ip}</span>${a.voice?'<span class="pill p-yellow">🎙 语音 0:22</span>':''}${a.name?'<span class="pill p-yellow">✏️ 起名候选</span>':''}</div>
+    <div style="font-size:13px;line-height:1.7">${a.t}</div><div class="mini" style="margin-top:7px">→ 送给《${a.to}》</div></div>
+    ${auditTab==='pending'?`<div style="display:flex;flex-direction:column;gap:7px"><button class="btn sm green" onclick="auditOne(${i},true)">✓ 通过</button><button class="btn sm soft" onclick="auditOne(${i},false)">✕ 拒绝</button></div>`:`<span class="pill ${auditTab==='approved'?'p-green':'p-red'}">${auditTab==='approved'?'已通过':'已拒绝'}</span>`}</div>`).join(''):'<div class="empty">这一类暂时没有内容 ✨</div>';
+  el('#tabPending').textContent=AUDIT.length;el('#auditN').textContent=AUDIT.length;
+}
+function auditOne(i,ok){AUDIT.splice(i,1);drawAudit();toast(ok?'已通过，寄语会立刻贴到作品下方 ✉':'已拒绝，不会公开展示')}
+function bulkAudit(ok){const n=document.querySelectorAll('.achk:checked').length;if(!n){toast('先勾选几条');return}AUDIT.splice(0,Math.min(n,AUDIT.length));drawAudit();toast(`已${ok?'通过':'拒绝'} ${n} 条 ✓`)}
+drawAudit();
+
+/* ===== 首页 / 日志 ===== */
+el('#todayImg').src=uri('rainbow','candy',312);
+el('#logBody').innerHTML=[['今天 21:04','馆长','发布作品','《六种颜色的太阳》','成功'],['今天 20:51','妈妈','批量上传','批次「2026-12 客厅地板上的一叠画」 8 张','成功'],['今天 20:48','妈妈','拍摄校正','IMG_2403.JPG 旋转 -3.2° + 裁边','成功'],['今天 19:30','审核助手','审核通过','留言 · 外婆 →《六种颜色的太阳》','成功'],['今天 18:12','馆长','修改画册排序','《我给世界上色》','成功'],['昨天 22:03','馆长','下架作品','《打瞌睡的猫》','成功'],['昨天 20:17','馆长','修改系统设置','开启人脸模糊策略','成功']].map(l=>`<tr><td class="mini">${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td>${esc(l[3])}</td><td><span class="pill p-green">${l[4]}</span></td></tr>`).join('');
+
+/* ===== 创作时间补全工作台（C4 / FR-B-35） ===== */
+const BATCHES=['2026-12 客厅地板上的一叠画','2026-11 幼儿园带回来的','2026-10 旧文件夹扫描'];
+let undated=[];let dateDone=0;
+(function(){const r=rng(31337);for(let i=0;i<12;i++){const y=2018+i%8,season=['春','夏','秋','冬'][i%4];
+  undated.push({id:i+1,name:`IMG_${3100+i}.JPG`,batch:BATCHES[i%3],
+    shot:`2026-${String(12-Math.floor(i/5)).padStart(2,'0')}-${String(3+i).padStart(2,'0')}`,
+    suggest:i%3===0?'（无推断线索）':`约 ${y} 年${season}`,
+    vague:i%4===0,uri:uri(KINDS[i%KINDS.length],['warm','cool','candy','earth'][i%4],1500+i*29),
+    checked:false,inferred:false});}})();
+function drawDates(){
+  const left=undated.filter(x=>!x.done);
+  el('#dateQueue').innerHTML=left.length?left.map(x=>`<div class="qitem">
+    <input type="checkbox" ${x.checked?'checked':''} onchange="undated.find(d=>d.id===${x.id}).checked=this.checked;drawDates()">
+    <img class="qimg" src="${x.uri}">
+    <div class="qi"><b>${x.name}</b><span>批次：${x.batch} · 拍摄于 ${x.shot}</span>
+      <div style="margin-top:4px"><span class="pill ${x.vague?'p-yellow':'p-red'}">${x.vague?'仅模糊时间：约某年':'创作时间为空'}</span> <span class="mini" style="margin-left:6px">${x.inferred?'✨ 推断建议：'+x.suggest:'参考：'+x.suggest}</span></div></div>
+    <button class="btn sm soft" onclick="quickDate(${x.id})">单独补录</button></div>`).join(''):
+    '<div class="empty">🎉 创作时间已全部补录，时间轴与时光机数据完整</div>';
+  const vague=left.filter(x=>x.vague).length;
+  el('#dWait').textContent=left.length;el('#dVague').textContent=vague;el('#dDone').textContent=dateDone;
+  el('#dateN').textContent=left.length;el('#dateN').style.display=left.length?'':'none';
+  el('#dBar').style.width=(dateDone/(dateDone+left.length||1)*100)+'%';
+  el('#dTip').textContent=left.length?`共 ${left.length} 件待补录`:'全部补录完成 ✓';
+  el('#applyDateBtn').disabled=!left.some(x=>x.checked);
+}
+function toggleAllDates(){const left=undated.filter(x=>!x.done);const v=!left.every(x=>x.checked);left.forEach(x=>x.checked=v);drawDates()}
+function dateText(){const y=el('#dateYear').value,se=el('#dateSeason').value,p=el('#datePrec').value;
+  if(p==='约某年')return `约 ${y} 年`;if(p==='某季节')return `约 ${y} 年${se==='不确定'?'':se}`;
+  if(p==='某年某月')return `${y} 年某月`;return `${y} 年（精确）`;}
+function updateDateLabel(){el('#dateLabel').value=dateText()}
+['dateYear','dateSeason','datePrec'].forEach(id=>el('#'+id).addEventListener('change',updateDateLabel));
+function inferDates(){undated.filter(x=>!x.done).forEach(x=>x.inferred=true);drawDates();toast('✨ 已按拍摄批次/日期生成推断建议，请人工确认后再应用')}
+function quickDate(id){const x=undated.find(d=>d.id===id);x.checked=true;drawDates();applyDates()}
+function applyDates(){
+  const picked=undated.filter(x=>!x.done&&x.checked);if(!picked.length){toast('先勾选要补录的作品');return}
+  picked.forEach(x=>{x.done=true});dateDone+=picked.length;drawDates();
+  toast(`已补录 ${picked.length} 件为「${dateText()}」，sort_key 已重算，时间轴 / 时光机即时刷新 ✓`);
+}
+drawDates();
+
+renderQueue();
+</script>
+<script src="app.js"></script>
+</body>
+</html>
